@@ -2,6 +2,7 @@ import io
 import zipfile
 from typing import Tuple
 
+
 def validate_magic_bytes(content: bytes, filename: str) -> Tuple[bool, str]:
     """Validate file content using magic bytes to prevent renamed malicious files."""
     if len(content) < 4:

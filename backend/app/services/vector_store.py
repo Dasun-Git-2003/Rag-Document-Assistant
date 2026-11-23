@@ -6,6 +6,7 @@ from backend.app.core.config import settings
 from backend.app.core.logging import logger
 from backend.app.services.text_splitter import TextChunk
 
+
 class VectorStoreService:
     _instance: Optional["VectorStoreService"] = None
 
@@ -173,6 +174,7 @@ class VectorStoreService:
         except Exception as e:
             logger.warning(f"Could not delete collection {col_name}: {e}")
             return False
+
 
 def get_vector_store() -> VectorStoreService:
     return VectorStoreService()

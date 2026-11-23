@@ -1,6 +1,7 @@
 from datetime import datetime
-from typing import Optional, List, Dict, Any
+from typing import Optional, Dict, Any
 from pydantic import BaseModel, Field
+
 
 class ChunkMetadata(BaseModel):
     chunk_id: str
@@ -13,6 +14,7 @@ class ChunkMetadata(BaseModel):
     collection_id: str
     char_count: int = 0
     token_count_approx: int = 0
+
 
 class DocumentMetadata(BaseModel):
     id: str

@@ -1,16 +1,18 @@
 import io
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List, Optional
 import pypdf
 import docx
 from backend.app.core.logging import logger
 from backend.app.utils.text_utils import clean_text
+
 
 class DocumentPage:
     def __init__(self, text: str, page_number: Optional[int] = None, section_title: Optional[str] = None):
         self.text = text
         self.page_number = page_number
         self.section_title = section_title
+
 
 class DocumentLoaderService:
     @staticmethod

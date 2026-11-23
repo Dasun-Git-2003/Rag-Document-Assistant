@@ -2,9 +2,10 @@ import time
 from typing import List, Dict, Any
 from backend.app.evaluation.metrics import (
     compute_hit_rate, compute_mrr, compute_context_precision,
-    compute_context_recall, estimate_faithfulness
+    compute_context_recall
 )
 from backend.app.services.retrieval_service import get_retrieval_service
+
 
 class RAGEvaluator:
     def __init__(self):

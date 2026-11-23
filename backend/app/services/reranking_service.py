@@ -3,6 +3,7 @@ from sentence_transformers import CrossEncoder
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
 
+
 class RerankingService:
     _instance: Optional["RerankingService"] = None
     _model: Optional[CrossEncoder] = None
@@ -61,6 +62,7 @@ class RerankingService:
         except Exception as e:
             logger.error(f"Error during cross-encoder reranking: {e}")
             return candidates[:top_k]
+
 
 def get_reranking_service() -> RerankingService:
     return RerankingService()

@@ -2,7 +2,7 @@ import os
 import json
 import uuid
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Optional
 from fastapi import UploadFile, HTTPException, status
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
@@ -15,6 +15,7 @@ from backend.app.services.document_loader import DocumentLoaderService
 from backend.app.services.text_splitter import TextSplitterService
 from backend.app.services.embedding_service import get_embedding_service
 from backend.app.services.vector_store import get_vector_store
+
 
 class DocumentService:
     _instance: Optional["DocumentService"] = None
@@ -166,8 +167,10 @@ class DocumentService:
             if existing.collection_id == collection_id and existing.content_hash == content_hash:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
-                    detail=f"Duplicate document: '{existing.original_filename}' with identical content already exists in this collection."
-                )
+                    detail=(
+                        f"Duplicate document: '{existing.original_filename}' with identical content "
+                        "already exists in this collection."
+                    ))
 
         # 4. Generate Document ID and Save file to disk
         doc_id = str(uuid.uuid4())
@@ -257,6 +260,7 @@ class DocumentService:
         self._save_documents()
         logger.info(f"Deleted document '{document_id}' ({doc.original_filename})")
         return True
+
 
 def get_document_service() -> DocumentService:
     return DocumentService()

@@ -1,8 +1,8 @@
 import io
-import pytest
 import docx
 from pypdf import PdfWriter
 from backend.app.services.document_loader import DocumentLoaderService
+
 
 def test_load_pdf_in_memory():
     # Generate a synthetic 2-page PDF
@@ -15,6 +15,7 @@ def test_load_pdf_in_memory():
     # Even if pages have no text, loader should parse without crashing
     pages = DocumentLoaderService.load_pdf(pdf_bytes, "test.pdf")
     assert isinstance(pages, list)
+
 
 def test_load_docx_in_memory():
     doc = docx.Document()

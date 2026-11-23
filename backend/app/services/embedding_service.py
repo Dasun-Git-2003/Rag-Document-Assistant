@@ -1,8 +1,8 @@
 from typing import List, Optional
-import numpy as np
 from sentence_transformers import SentenceTransformer
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
+
 
 class EmbeddingService:
     _instance: Optional["EmbeddingService"] = None
@@ -58,5 +58,7 @@ class EmbeddingService:
         return settings.EMBEDDING_DIMENSION
 
 # Global singleton accessor
+
+
 def get_embedding_service() -> EmbeddingService:
     return EmbeddingService()

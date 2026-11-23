@@ -1,6 +1,7 @@
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
 
+
 class CitationSchema(BaseModel):
     citation_id: int
     document_id: str
@@ -10,6 +11,7 @@ class CitationSchema(BaseModel):
     chunk_id: str
     snippet: str
     relevance_score: Optional[float] = None
+
 
 class RetrievedSourceSchema(BaseModel):
     chunk_id: str
@@ -21,6 +23,7 @@ class RetrievedSourceSchema(BaseModel):
     score: float
     retrieval_method: str = "dense"  # "dense", "bm25", "hybrid", "reranked"
 
+
 class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=4000)
     collection_id: str = "default"
@@ -31,6 +34,7 @@ class ChatRequest(BaseModel):
     enable_reranking: Optional[bool] = True
     use_agent_workflow: Optional[bool] = False
 
+
 class ChatResponse(BaseModel):
     answer: str
     conversation_id: str
@@ -38,6 +42,7 @@ class ChatResponse(BaseModel):
     retrieved_sources: List[RetrievedSourceSchema]
     relevance_info: Dict[str, Any]
     used_workflow: str = "standard_rag"  # "standard_rag" | "langgraph_agent"
+
 
 class MessageSchema(BaseModel):
     id: str
@@ -47,6 +52,7 @@ class MessageSchema(BaseModel):
     citations: List[CitationSchema] = Field(default_factory=list)
     retrieved_sources: List[RetrievedSourceSchema] = Field(default_factory=list)
 
+
 class ConversationDetailResponse(BaseModel):
     id: str
     title: str
@@ -55,6 +61,7 @@ class ConversationDetailResponse(BaseModel):
     updated_at: str
     messages: List[MessageSchema]
 
+
 class ConversationSummaryResponse(BaseModel):
     id: str
     title: str
@@ -62,6 +69,7 @@ class ConversationSummaryResponse(BaseModel):
     created_at: str
     updated_at: str
     message_count: int
+
 
 class ConversationListResponse(BaseModel):
     conversations: List[ConversationSummaryResponse]

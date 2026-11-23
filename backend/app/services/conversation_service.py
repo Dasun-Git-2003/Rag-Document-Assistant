@@ -3,10 +3,10 @@ import json
 import uuid
 from datetime import datetime
 from typing import List, Dict, Any, Optional
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
 from backend.app.models.chat import Conversation, Message, Citation
+
 
 class ConversationService:
     _instance: Optional["ConversationService"] = None
@@ -122,6 +122,7 @@ class ConversationService:
         # each turn has user + assistant, so count up to turns * 2
         history_msgs = conv.messages[-(turns * 2):]
         return [{"role": m.role, "content": m.content} for m in history_msgs]
+
 
 def get_conversation_service() -> ConversationService:
     return ConversationService()

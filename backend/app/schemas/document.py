@@ -1,5 +1,6 @@
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 from pydantic import BaseModel
+
 
 class DocumentResponse(BaseModel):
     id: str
@@ -14,13 +15,16 @@ class DocumentResponse(BaseModel):
     status: str
     error_message: Optional[str] = None
 
+
 class DocumentUploadResponse(BaseModel):
     document: DocumentResponse
     message: str
 
+
 class DocumentListResponse(BaseModel):
     documents: List[DocumentResponse]
     total: int
+
 
 class ChunkDetail(BaseModel):
     chunk_id: str

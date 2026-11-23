@@ -1,4 +1,3 @@
-from typing import List
 from fastapi import APIRouter, HTTPException, status
 from backend.app.schemas.collection import (
     CollectionCreate, CollectionResponse, CollectionListResponse
@@ -6,6 +5,7 @@ from backend.app.schemas.collection import (
 from backend.app.services.document_service import get_document_service
 
 router = APIRouter(prefix="/collections", tags=["Collections"])
+
 
 @router.post("", response_model=CollectionResponse, status_code=status.HTTP_201_CREATED)
 def create_collection(payload: CollectionCreate):
@@ -20,6 +20,7 @@ def create_collection(payload: CollectionCreate):
         document_count=col.document_count,
         chunk_count=col.chunk_count
     )
+
 
 @router.get("", response_model=CollectionListResponse)
 def list_collections():
@@ -38,6 +39,7 @@ def list_collections():
         for c in collections
     ]
     return CollectionListResponse(collections=items, total=len(items))
+
 
 @router.delete("/{collection_id}", status_code=status.HTTP_200_OK)
 def delete_collection(collection_id: str):

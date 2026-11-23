@@ -1,12 +1,12 @@
-import re
-from typing import Dict, Any, List
+from typing import Dict, Any
 from langchain_core.messages import SystemMessage, HumanMessage
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
 from backend.app.agents.state import RAGAgentState
 from backend.app.services.retrieval_service import get_retrieval_service
 from backend.app.services.citation_service import get_citation_service
-from backend.app.services.rag_service import SYSTEM_PROMPT, REWRITE_PROMPT, get_rag_service, extract_text
+from backend.app.services.rag_service import SYSTEM_PROMPT, get_rag_service, extract_text
+
 
 def question_classifier_node(state: RAGAgentState) -> Dict[str, Any]:
     """Classify the incoming question intent."""
@@ -22,6 +22,7 @@ def question_classifier_node(state: RAGAgentState) -> Dict[str, Any]:
         return {"question_category": "summarization"}
 
     return {"question_category": "factual"}
+
 
 def query_rewriter_node(state: RAGAgentState) -> Dict[str, Any]:
     """Rewrite query to resolve coreference, and expand if this is a retry."""
@@ -40,6 +41,7 @@ def query_rewriter_node(state: RAGAgentState) -> Dict[str, Any]:
     logger.info(f"[LangGraph Node] Query Rewriter resolved: '{rewritten}'")
     return {"rewritten_query": rewritten}
 
+
 def document_retriever_node(state: RAGAgentState) -> Dict[str, Any]:
     """Retrieve relevant chunks from vector store and BM25."""
     query = state.get("rewritten_query") or state["question"]
@@ -55,6 +57,7 @@ def document_retriever_node(state: RAGAgentState) -> Dict[str, Any]:
         enable_reranking=True
     )
     return {"retrieved_chunks": chunks}
+
 
 def retrieval_evaluator_node(state: RAGAgentState) -> Dict[str, Any]:
     """Evaluate whether retrieved chunks are relevant enough to answer the question."""
@@ -95,6 +98,7 @@ def retrieval_evaluator_node(state: RAGAgentState) -> Dict[str, Any]:
         "evaluation_score": avg_score
     }
 
+
 def context_builder_node(state: RAGAgentState) -> Dict[str, Any]:
     """Format context passages with clear source identification."""
     chunks = state.get("retrieved_chunks", [])
@@ -106,6 +110,7 @@ def context_builder_node(state: RAGAgentState) -> Dict[str, Any]:
         "context_text": context_text,
         "available_citations": [c.model_dump() for c in citations_lookup]
     }
+
 
 def answer_generator_node(state: RAGAgentState) -> Dict[str, Any]:
     """Generate grounded answer using Gemini LLM."""
@@ -122,7 +127,9 @@ def answer_generator_node(state: RAGAgentState) -> Dict[str, Any]:
             messages.append(HumanMessage(content=h["content"]))
         elif h["role"] == "assistant":
             messages.append(HumanMessage(content=h["content"]))
-    messages.append(HumanMessage(content=f"Question: {question}\nProvide an answer with citations based strictly on the provided context."))
+    messages.append(
+        HumanMessage(
+            content=f"Question: {question}\nProvide an answer with citations based strictly on the provided context."))
 
     try:
         if rag._llm:
@@ -136,6 +143,7 @@ def answer_generator_node(state: RAGAgentState) -> Dict[str, Any]:
 
     logger.info("[LangGraph Node] Answer generated successfully")
     return {"answer": answer_text}
+
 
 def citation_validator_node(state: RAGAgentState) -> Dict[str, Any]:
     """Validate in-text citations against retrieved source IDs."""
@@ -155,6 +163,7 @@ def citation_validator_node(state: RAGAgentState) -> Dict[str, Any]:
         "answer": cleaned_answer,
         "citations": [c.model_dump() for c in active_citations]
     }
+
 
 def insufficient_context_node(state: RAGAgentState) -> Dict[str, Any]:
     """Return explicit insufficient-context response when retries are exhausted."""

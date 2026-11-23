@@ -1,6 +1,6 @@
-import pytest
 from backend.app.schemas.chat import CitationSchema
 from backend.app.services.citation_service import CitationService
+
 
 def test_citation_validation_and_cleaning():
     available_citations = [

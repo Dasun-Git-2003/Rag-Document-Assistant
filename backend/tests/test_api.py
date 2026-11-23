@@ -1,8 +1,8 @@
-import pytest
 from fastapi.testclient import TestClient
 from backend.app.main import app
 
 client = TestClient(app)
+
 
 def test_api_root():
     response = client.get("/")
@@ -11,6 +11,7 @@ def test_api_root():
     assert data["app"] == "IntelliDocs"
     assert data["status"] == "online"
 
+
 def test_api_health():
     response = client.get("/api/health")
     assert response.status_code == 200
@@ -18,6 +19,7 @@ def test_api_health():
     assert data["status"] == "healthy"
     assert "embedding_dimension" in data
     assert data["embedding_dimension"] == 384
+
 
 def test_collections_crud():
     # 1. List collections
@@ -34,6 +36,7 @@ def test_collections_crud():
     # 3. Delete collection
     del_res = client.delete(f"/api/collections/{col_id}")
     assert del_res.status_code == 200
+
 
 def test_stats_endpoint():
     response = client.get("/api/stats")

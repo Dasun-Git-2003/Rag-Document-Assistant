@@ -11,6 +11,7 @@ ALLOWED_MIME_TYPES = {
     "application/octet-stream"  # sometimes browsers upload docx as octet-stream
 }
 
+
 def sanitize_filename(filename: str) -> str:
     """Sanitize filename to prevent directory traversal and invalid characters."""
     # Strip paths
@@ -23,6 +24,7 @@ def sanitize_filename(filename: str) -> str:
         suffix = Path(clean_name).suffix
         clean_name = f"{stem}{suffix}"
     return clean_name
+
 
 def validate_file_upload(filename: str, content_type: str, file_size: int):
     """Validate extension, MIME type, and size."""

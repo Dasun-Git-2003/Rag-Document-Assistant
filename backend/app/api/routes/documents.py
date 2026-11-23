@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Optional
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, status
 from backend.app.schemas.document import (
     DocumentResponse, DocumentUploadResponse, DocumentListResponse
@@ -6,6 +6,7 @@ from backend.app.schemas.document import (
 from backend.app.services.document_service import get_document_service
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
+
 
 @router.post("/upload", response_model=DocumentUploadResponse, status_code=status.HTTP_201_CREATED)
 async def upload_document(
@@ -42,6 +43,7 @@ async def upload_document(
         message=f"Document '{doc_meta.original_filename}' uploaded and indexed into {doc_meta.total_chunks} chunks."
     )
 
+
 @router.get("", response_model=DocumentListResponse)
 def list_documents(collection_id: Optional[str] = None):
     """List uploaded documents, optionally filtered by collection ID."""
@@ -64,6 +66,7 @@ def list_documents(collection_id: Optional[str] = None):
         for d in docs
     ]
     return DocumentListResponse(documents=items, total=len(items))
+
 
 @router.get("/{document_id}", response_model=DocumentResponse)
 def get_document(document_id: str):
@@ -88,6 +91,7 @@ def get_document(document_id: str):
         status=d.status,
         error_message=d.error_message
     )
+
 
 @router.delete("/{document_id}", status_code=status.HTTP_200_OK)
 def delete_document(document_id: str):

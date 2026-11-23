@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
 
+
 class Citation(BaseModel):
     citation_id: int  # 1, 2, 3...
     document_id: str
@@ -12,6 +13,7 @@ class Citation(BaseModel):
     snippet: str
     relevance_score: Optional[float] = None
 
+
 class Message(BaseModel):
     id: str
     role: str  # "user" | "assistant" | "system"
@@ -20,6 +22,7 @@ class Message(BaseModel):
     citations: List[Citation] = Field(default_factory=list)
     retrieved_sources: List[Dict[str, Any]] = Field(default_factory=list)
     confidence_info: Optional[Dict[str, Any]] = None
+
 
 class Conversation(BaseModel):
     id: str

@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Optional
 from fastapi import APIRouter, HTTPException, status
 from sse_starlette.sse import EventSourceResponse
 from backend.app.schemas.chat import (
@@ -12,6 +12,7 @@ from backend.app.agents.graph import get_rag_graph
 from backend.app.core.logging import logger
 
 router = APIRouter(tags=["Chat & Conversations"])
+
 
 @router.post("/chat", response_model=ChatResponse)
 def chat_endpoint(payload: ChatRequest):
@@ -53,17 +54,20 @@ def chat_endpoint(payload: ChatRequest):
         citations = [CitationSchema(**c) for c in final_state.get("citations", [])]
         retrieved_sources = [
             RetrievedSourceSchema(
-                chunk_id=c.get("chunk_id", ""),
-                document_id=c.get("metadata", {}).get("document_id", ""),
-                document_name=c.get("metadata", {}).get("document_name", ""),
-                page_number=c.get("metadata", {}).get("page_number") if c.get("metadata", {}).get("page_number", -1) > 0 else None,
-                section_title=c.get("metadata", {}).get("section_title") or None,
-                content=c.get("content", ""),
-                score=c.get("score", 0.0),
-                retrieval_method=c.get("retrieval_method", "dense")
-            )
-            for c in final_state.get("retrieved_chunks", [])
-        ]
+                chunk_id=c.get(
+                    "chunk_id", ""), document_id=c.get(
+                    "metadata", {}).get(
+                    "document_id", ""), document_name=c.get(
+                        "metadata", {}).get(
+                            "document_name", ""), page_number=c.get(
+                                "metadata", {}).get("page_number") if c.get(
+                                    "metadata", {}).get(
+                                        "page_number", -1) > 0 else None, section_title=c.get(
+                                            "metadata", {}).get("section_title") or None, content=c.get(
+                                                "content", ""), score=c.get(
+                                                    "score", 0.0), retrieval_method=c.get(
+                                                        "retrieval_method", "dense")) for c in final_state.get(
+                                                            "retrieved_chunks", [])]
 
         # Record in conversation
         answer = final_state.get("answer", "")
@@ -90,11 +94,13 @@ def chat_endpoint(payload: ChatRequest):
     # Standard fast RAG
     return rag_service.generate_answer(payload)
 
+
 @router.post("/chat/stream")
 async def chat_stream_endpoint(payload: ChatRequest):
     """Stream answer generation token-by-token using Server-Sent Events (SSE)."""
     rag_service = get_rag_service()
     return EventSourceResponse(rag_service.generate_answer_stream(payload))
+
 
 @router.get("/conversations", response_model=ConversationListResponse)
 def list_conversations(collection_id: Optional[str] = None):
@@ -113,6 +119,7 @@ def list_conversations(collection_id: Optional[str] = None):
         for c in convs
     ]
     return ConversationListResponse(conversations=summaries, total=len(summaries))
+
 
 @router.get("/conversations/{conversation_id}", response_model=ConversationDetailResponse)
 def get_conversation(conversation_id: str):
@@ -148,6 +155,7 @@ def get_conversation(conversation_id: str):
         updated_at=conv.updated_at,
         messages=messages
     )
+
 
 @router.delete("/conversations/{conversation_id}", status_code=status.HTTP_200_OK)
 def delete_conversation(conversation_id: str):

@@ -5,6 +5,7 @@ from backend.app.core.config import settings
 from backend.app.core.logging import logger
 from backend.app.services.document_loader import DocumentPage
 
+
 class TextChunk:
     def __init__(
         self,
@@ -43,6 +44,7 @@ class TextChunk:
             "char_count": self.char_count,
             "token_count_approx": self.token_count_approx
         }
+
 
 class TextSplitterService:
     def __init__(

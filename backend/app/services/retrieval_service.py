@@ -7,9 +7,11 @@ from backend.app.services.embedding_service import get_embedding_service
 from backend.app.services.vector_store import get_vector_store
 from backend.app.services.reranking_service import get_reranking_service
 
+
 def tokenize_for_bm25(text: str) -> List[str]:
     """Simple alphanumeric tokenizer for BM25."""
     return re.findall(r"\w+", text.lower())
+
 
 class RetrievalService:
     def __init__(self):
@@ -178,6 +180,7 @@ class RetrievalService:
 
         logger.info(f"Retrieved {len(filtered_results)} relevant chunks after filtering.")
         return filtered_results
+
 
 def get_retrieval_service() -> RetrievalService:
     return RetrievalService()

@@ -1,6 +1,6 @@
-import pytest
 from backend.app.services.document_loader import DocumentPage
 from backend.app.services.text_splitter import TextSplitterService
+
 
 def test_chunking_with_metadata_propagation():
     splitter = TextSplitterService(chunk_size=100, chunk_overlap=20)

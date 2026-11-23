@@ -1,6 +1,6 @@
 import re
 import hashlib
-from typing import List
+
 
 def clean_text(text: str) -> str:
     """Clean text by standardizing whitespace, removing control characters, and trimming."""
@@ -23,9 +23,11 @@ def clean_text(text: str) -> str:
             cleaned.append(line)
     return "\n".join(cleaned).strip()
 
+
 def compute_hash(content: bytes) -> str:
     """Compute SHA-256 hash of binary content."""
     return hashlib.sha256(content).hexdigest()
+
 
 def truncate_text(text: str, max_chars: int = 200) -> str:
     """Truncate text to max_chars with ellipsis."""

@@ -1,7 +1,8 @@
 import re
 from typing import List, Dict, Any, Tuple
-from backend.app.schemas.chat import CitationSchema, RetrievedSourceSchema
+from backend.app.schemas.chat import CitationSchema
 from backend.app.core.logging import logger
+
 
 class CitationService:
     @staticmethod
@@ -47,7 +48,7 @@ class CitationService:
         answer_text: str,
         available_citations: List[CitationSchema]
     ) -> Tuple[str, List[CitationSchema]]:
-        """Find citations referenced in answer text like [1], [2], validate them, and clean up hallucinated citations."""
+        """Find [1]-style citations, validate them, and remove hallucinated citations."""
         # Find all [X] patterns where X is an integer
         referenced_ids = set()
         for match in re.finditer(r"\[(\d+)\]", answer_text):
@@ -67,10 +68,12 @@ class CitationService:
                 cleaned_answer = re.sub(rf"\[{inv}\]", "", cleaned_answer)
 
         # Only return citations that were actually referenced in the answer
-        active_citations = [c for c in available_citations if c.citation_id in referenced_ids and c.citation_id in valid_ids]
+        active_citations = [
+            c for c in available_citations if c.citation_id in referenced_ids and c.citation_id in valid_ids]
 
         # If answer referenced none or context was empty, active_citations can be empty or fallback
         return cleaned_answer.strip(), active_citations
+
 
 def get_citation_service() -> CitationService:
     return CitationService()

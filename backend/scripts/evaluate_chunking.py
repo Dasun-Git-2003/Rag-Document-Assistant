@@ -1,4 +1,7 @@
-import os
+import numpy as np
+from backend.app.services.embedding_service import get_embedding_service
+from backend.app.services.text_splitter import TextSplitterService
+from backend.app.services.document_loader import DocumentPage
 import sys
 import time
 from pathlib import Path
@@ -7,27 +10,25 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
-from backend.app.services.document_loader import DocumentPage
-from backend.app.services.text_splitter import TextSplitterService
-from backend.app.services.embedding_service import get_embedding_service
-from rank_bm25 import BM25Okapi
-import numpy as np
 
-SAMPLE_DOCUMENT_TEXT = """
-IntelliDocs Architecture and RAG Fundamentals
-
-1. Introduction to Retrieval-Augmented Generation (RAG)
-Retrieval-Augmented Generation is a powerful paradigm in Artificial Intelligence that combines the generative fluency of Large Language Models (LLMs) with the precision and ground-truth reliability of information retrieval systems. In a classic RAG architecture, an external knowledge base is indexed into dense representations, queried via semantic search, and dynamically inserted into the context window of a foundation model. This mitigates factual hallucinations, ensures domain adaptation without expensive fine-tuning, and provides verifiable citations to primary sources.
-
-2. Document Ingestion and Recursive Text Chunking
-The ingestion pipeline processes unstructured documents, including Portable Document Format (PDF) and Microsoft Word (DOCX) files. Documents must be normalized, removing control characters and standardized across line breaks. Once cleaned, documents undergo recursive character text chunking. Chunking is a crucial hyperparameter: small chunks capture narrow semantic concepts but risk losing broader contextual meaning; large chunks preserve contextual depth but dilute search vector precision and consume valuable LLM context window space. Overlap between adjacent chunks ensures that sentences spanning boundaries are not severed abruptly.
-
-3. Embedding Generation and Vector Databases
-Dense retrieval relies on bi-encoder embedding models, such as all-MiniLM-L6-v2 from the Sentence Transformers family. This model maps variable-length texts into 384-dimensional dense vectors where semantic similarity correlates with cosine distance. Vectors are persisted in ChromaDB, an open-source embedding database supporting HNSW indexing, collection partitioning, and metadata filtering. For production systems, hybrid retrieval integrates dense vector search with sparse keyword search (BM25) via Reciprocal Rank Fusion (RRF), neutralizing the vocabulary mismatch problem.
-
-4. LLM Generation and Grounding Constraints
-Once candidate passages are retrieved and optionally reranked using a Cross-Encoder model, they are assembled into a structured prompt. The system prompt directs the LLM (e.g. Google Gemini) to act as an objective researcher, strictly conditioning every claim upon provided document passages. Citations are embedded directly into generated sentences (e.g., [1], [2]) and validated against the retrieved document IDs. If the retrieved context contains insufficient information, the model explicitly abstains rather than inventing plausible fabrications.
-"""
+SAMPLE_DOCUMENT_TEXT = (
+    "IntelliDocs Architecture and RAG Fundamentals\n\n"
+    "1. Introduction to Retrieval-Augmented Generation (RAG)\n"
+    "Retrieval-Augmented Generation combines Large Language Model fluency with document retrieval "
+    "precision. It indexes external knowledge, retrieves relevant passages, and inserts them into "
+    "the model context to reduce hallucinations and provide verifiable citations.\n\n"
+    "2. Document Ingestion and Recursive Text Chunking\n"
+    "The ingestion pipeline processes PDF and DOCX files. Documents are cleaned and split into "
+    "overlapping chunks. Small chunks capture narrow concepts, while larger chunks preserve context "
+    "but can dilute retrieval precision.\n\n"
+    "3. Embedding Generation and Vector Databases\n"
+    "Dense retrieval uses bi-encoder models that map text into vector representations. ChromaDB "
+    "stores vectors for similarity search. Hybrid retrieval combines dense vector search with "
+    "sparse BM25 keyword search using Reciprocal Rank Fusion.\n\n"
+    "4. LLM Generation and Grounding Constraints\n"
+    "Retrieved passages are assembled into prompts that instruct the model to ground claims in "
+    "document context. Generated citations are validated against the retrieved document IDs."
+)
 
 TEST_QUERIES = [
     "What is Retrieval-Augmented Generation and how does it prevent hallucinations?",
@@ -36,6 +37,7 @@ TEST_QUERIES = [
     "What role does BM25 and Reciprocal Rank Fusion play in hybrid search?",
     "How does IntelliDocs validate citations and prevent fabrications?"
 ]
+
 
 def run_chunking_experiment():
     print("=" * 70)
@@ -105,7 +107,10 @@ def run_chunking_experiment():
 
     # Display comparison table
     print("\n" + "=" * 90)
-    print(f"{'Strategy':<12} | {'Chunks':<8} | {'Chunk Time':<12} | {'Embed Time':<12} | {'Retrieval Latency':<18} | {'Avg Top Similarity':<18}")
+    print(
+        f"{'Strategy':<12} | {'Chunks':<8} | {'Chunk Time':<12} | "
+        f"{'Embed Time':<12} | {'Retrieval Latency':<18} | {'Avg Top Similarity':<18}"
+    )
     print("-" * 90)
     for r in results:
         print(
@@ -116,9 +121,19 @@ def run_chunking_experiment():
     print("=" * 90)
 
     print("\nAnalysis Summary:")
-    print("- 500-char chunks provide higher chunk count and granular focus, but have slightly higher vector indexing overhead.")
-    print("- 1000-char chunks (default) offer the optimal balance of rich context preservation and fast semantic search precision.")
-    print("- 1500-char chunks minimize chunk count, but risk diluting query-passage alignment for specific factual queries.")
+    print(
+        "- 500-char chunks provide higher chunk count and granular focus, "
+        "but have slightly higher vector indexing overhead."
+    )
+    print(
+        "- 1000-char chunks (default) offer the optimal balance of rich context preservation "
+        "and fast semantic search precision."
+    )
+    print(
+        "- 1500-char chunks minimize chunk count, but risk diluting query-passage alignment "
+        "for specific factual queries."
+    )
+
 
 if __name__ == "__main__":
     run_chunking_experiment()

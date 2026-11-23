@@ -8,6 +8,7 @@ from backend.app.services.conversation_service import get_conversation_service
 
 router = APIRouter(tags=["System"])
 
+
 @router.get("/health", response_model=HealthResponse)
 def get_health():
     """Health check endpoint checking ChromaDB and configuration status."""
@@ -35,6 +36,7 @@ def get_health():
         total_collections=len(collections),
         total_documents=len(documents)
     )
+
 
 @router.get("/stats", response_model=StatsResponse)
 def get_system_stats():

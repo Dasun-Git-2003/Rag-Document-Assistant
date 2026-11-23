@@ -1,6 +1,6 @@
 from typing import List, Dict, Any, Optional
 from typing_extensions import TypedDict
-from backend.app.schemas.chat import CitationSchema, RetrievedSourceSchema
+
 
 class RAGAgentState(TypedDict):
     question: str

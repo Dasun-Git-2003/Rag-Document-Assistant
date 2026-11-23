@@ -1,5 +1,6 @@
-from typing import Any, Dict, Optional
+from typing import Optional
 from pydantic import BaseModel
+
 
 class HealthResponse(BaseModel):
     status: str
@@ -11,6 +12,7 @@ class HealthResponse(BaseModel):
     total_collections: int
     total_documents: int
 
+
 class StatsResponse(BaseModel):
     total_documents: int
     total_chunks: int
@@ -20,6 +22,7 @@ class StatsResponse(BaseModel):
     embedding_dimension: int
     reranker_model: str
     upload_storage_mb: float
+
 
 class ErrorResponse(BaseModel):
     error: str

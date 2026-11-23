@@ -12,6 +12,7 @@ from backend.app.agents.nodes import (
 )
 from backend.app.core.logging import logger
 
+
 def route_retrieval_evaluation(state: RAGAgentState) -> str:
     """Conditional router based on retrieval relevance and retry limit."""
     is_relevant = state.get("is_relevant", False)
@@ -27,6 +28,7 @@ def route_retrieval_evaluation(state: RAGAgentState) -> str:
     else:
         logger.info(f"[LangGraph Router] Retries exhausted ({retry_count} > {max_retries}) -> insufficient_context")
         return "insufficient_context"
+
 
 def build_rag_graph():
     """Build and compile the LangGraph workflow."""
@@ -70,8 +72,10 @@ def build_rag_graph():
     compiled_graph = builder.compile()
     return compiled_graph
 
+
 # Global compiled instance
 _rag_graph = None
+
 
 def get_rag_graph():
     global _rag_graph
