@@ -119,7 +119,7 @@ class ConversationService:
 
         turns = max_turns or settings.MAX_HISTORY_TURNS
         # each turn has user + assistant, so count up to turns * 2
-        history_msgs = conv.messages[-(turns * 2) :]
+        history_msgs = conv.messages[-(turns * 2):]
         return [{"role": m.role, "content": m.content} for m in history_msgs]
 
 

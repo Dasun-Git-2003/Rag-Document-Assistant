@@ -52,10 +52,10 @@ class VectorStoreService:
         # ChromaDB allows max batch size of 5000
         batch_size = 500
         for i in range(0, len(chunks), batch_size):
-            batch_ids = ids[i : i + batch_size]
-            batch_docs = documents[i : i + batch_size]
-            batch_metas = metadatas[i : i + batch_size]
-            batch_embs = embeddings[i : i + batch_size]
+            batch_ids = ids[i:i + batch_size]
+            batch_docs = documents[i:i + batch_size]
+            batch_metas = metadatas[i:i + batch_size]
+            batch_embs = embeddings[i:i + batch_size]
 
             collection.upsert(ids=batch_ids, documents=batch_docs, metadatas=batch_metas, embeddings=batch_embs)
         logger.info(f"Upserted {len(chunks)} chunks into ChromaDB collection '{collection_id}'.")
