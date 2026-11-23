@@ -1,20 +1,22 @@
-import os
 import json
+import os
 import uuid
 from pathlib import Path
-from typing import List, Dict, Optional
-from fastapi import UploadFile, HTTPException, status
+from typing import Dict, List, Optional
+
+from fastapi import HTTPException, UploadFile, status
+
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
 from backend.app.core.security import sanitize_filename, validate_file_upload
+from backend.app.models.collection import Collection
+from backend.app.models.document import DocumentMetadata
+from backend.app.services.document_loader import DocumentLoaderService
+from backend.app.services.embedding_service import get_embedding_service
+from backend.app.services.text_splitter import TextSplitterService
+from backend.app.services.vector_store import get_vector_store
 from backend.app.utils.file_validation import validate_magic_bytes
 from backend.app.utils.text_utils import compute_hash
-from backend.app.models.document import DocumentMetadata
-from backend.app.models.collection import Collection
-from backend.app.services.document_loader import DocumentLoaderService
-from backend.app.services.text_splitter import TextSplitterService
-from backend.app.services.embedding_service import get_embedding_service
-from backend.app.services.vector_store import get_vector_store
 
 
 class DocumentService:
@@ -38,7 +40,7 @@ class DocumentService:
             self._collections["default"] = Collection(
                 id="default",
                 name="Default Collection",
-                description="Default workspace collection for uploaded documents."
+                description="Default workspace collection for uploaded documents.",
             )
             self._save_collections()
 
@@ -98,8 +100,7 @@ class DocumentService:
     def delete_collection(self, collection_id: str) -> bool:
         if collection_id == "default":
             raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="The default collection cannot be deleted."
+                status_code=status.HTTP_400_BAD_REQUEST, detail="The default collection cannot be deleted."
             )
         if collection_id not in self._collections:
             return False
@@ -135,14 +136,13 @@ class DocumentService:
         file: UploadFile,
         collection_id: str = "default",
         chunk_size: Optional[int] = None,
-        chunk_overlap: Optional[int] = None
+        chunk_overlap: Optional[int] = None,
     ) -> DocumentMetadata:
         """Validate, store, extract, chunk, embed, and index a document."""
         # Ensure collection exists
         if collection_id not in self._collections:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Collection '{collection_id}' does not exist."
+                status_code=status.HTTP_404_NOT_FOUND, detail=f"Collection '{collection_id}' does not exist."
             )
 
         raw_filename = file.filename or "uploaded_file"
@@ -170,7 +170,8 @@ class DocumentService:
                     detail=(
                         f"Duplicate document: '{existing.original_filename}' with identical content "
                         "already exists in this collection."
-                    ))
+                    ),
+                )
 
         # 4. Generate Document ID and Save file to disk
         doc_id = str(uuid.uuid4())
@@ -188,8 +189,7 @@ class DocumentService:
             if os.path.exists(saved_path):
                 os.remove(saved_path)
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Document parsing failed: {str(e)}"
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=f"Document parsing failed: {str(e)}"
             )
 
         total_pages = len(pages) if ext == "pdf" else None
@@ -197,17 +197,12 @@ class DocumentService:
         # 6. Chunk text
         splitter = TextSplitterService(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
         chunks = splitter.split_pages(
-            pages=pages,
-            document_id=doc_id,
-            document_name=clean_name,
-            collection_id=collection_id,
-            file_type=ext
+            pages=pages, document_id=doc_id, document_name=clean_name, collection_id=collection_id, file_type=ext
         )
 
         if not chunks:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Text chunking resulted in 0 usable chunks."
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Text chunking resulted in 0 usable chunks."
             )
 
         # 7. Generate embeddings
@@ -230,7 +225,7 @@ class DocumentService:
             collection_id=collection_id,
             total_pages=total_pages,
             total_chunks=len(chunks),
-            status="indexed"
+            status="indexed",
         )
         self._documents[doc_id] = doc_meta
         self._save_documents()

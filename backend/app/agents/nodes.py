@@ -1,11 +1,17 @@
-from typing import Dict, Any
-from langchain_core.messages import SystemMessage, HumanMessage
+from typing import Any, Dict
+
+from langchain_core.messages import HumanMessage, SystemMessage
+
+from backend.app.agents.state import RAGAgentState
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
-from backend.app.agents.state import RAGAgentState
-from backend.app.services.retrieval_service import get_retrieval_service
 from backend.app.services.citation_service import get_citation_service
-from backend.app.services.rag_service import SYSTEM_PROMPT, get_rag_service, extract_text
+from backend.app.services.rag_service import (
+    SYSTEM_PROMPT,
+    extract_text,
+    get_rag_service,
+)
+from backend.app.services.retrieval_service import get_retrieval_service
 
 
 def question_classifier_node(state: RAGAgentState) -> Dict[str, Any]:
@@ -54,7 +60,7 @@ def document_retriever_node(state: RAGAgentState) -> Dict[str, Any]:
         collection_id=collection_id,
         top_k=settings.DEFAULT_TOP_K,
         enable_hybrid=True,
-        enable_reranking=True
+        enable_reranking=True,
     )
     return {"retrieved_chunks": chunks}
 
@@ -66,11 +72,7 @@ def retrieval_evaluator_node(state: RAGAgentState) -> Dict[str, Any]:
 
     if not chunks:
         logger.info(f"[LangGraph Node] Evaluator: No chunks found. Retry count: {retry_count}")
-        return {
-            "is_relevant": False,
-            "evaluation_score": 0.0,
-            "retry_count": retry_count + 1
-        }
+        return {"is_relevant": False, "evaluation_score": 0.0, "retry_count": retry_count + 1}
 
     # Evaluate relevance score
     scores = [c.get("score", 0.0) for c in chunks]
@@ -87,16 +89,9 @@ def retrieval_evaluator_node(state: RAGAgentState) -> Dict[str, Any]:
     )
 
     if not is_rel:
-        return {
-            "is_relevant": False,
-            "evaluation_score": avg_score,
-            "retry_count": retry_count + 1
-        }
+        return {"is_relevant": False, "evaluation_score": avg_score, "retry_count": retry_count + 1}
 
-    return {
-        "is_relevant": True,
-        "evaluation_score": avg_score
-    }
+    return {"is_relevant": True, "evaluation_score": avg_score}
 
 
 def context_builder_node(state: RAGAgentState) -> Dict[str, Any]:
@@ -106,10 +101,7 @@ def context_builder_node(state: RAGAgentState) -> Dict[str, Any]:
     context_text, citations_lookup = citation_service.format_sources_for_context(chunks)
 
     logger.info(f"[LangGraph Node] Context Builder constructed {len(chunks)} sources")
-    return {
-        "context_text": context_text,
-        "available_citations": [c.model_dump() for c in citations_lookup]
-    }
+    return {"context_text": context_text, "available_citations": [c.model_dump() for c in citations_lookup]}
 
 
 def answer_generator_node(state: RAGAgentState) -> Dict[str, Any]:
@@ -129,7 +121,9 @@ def answer_generator_node(state: RAGAgentState) -> Dict[str, Any]:
             messages.append(HumanMessage(content=h["content"]))
     messages.append(
         HumanMessage(
-            content=f"Question: {question}\nProvide an answer with citations based strictly on the provided context."))
+            content=f"Question: {question}\nProvide an answer with citations based strictly on the provided context."
+        )
+    )
 
     try:
         if rag._llm:
@@ -152,17 +146,13 @@ def citation_validator_node(state: RAGAgentState) -> Dict[str, Any]:
     citation_service = get_citation_service()
 
     from backend.app.schemas.chat import CitationSchema
+
     available_objs = [CitationSchema(**c) for c in available_dicts]
 
-    cleaned_answer, active_citations = citation_service.validate_and_filter_citations(
-        answer, available_objs
-    )
+    cleaned_answer, active_citations = citation_service.validate_and_filter_citations(answer, available_objs)
 
     logger.info(f"[LangGraph Node] Citation Validator kept {len(active_citations)} valid citations")
-    return {
-        "answer": cleaned_answer,
-        "citations": [c.model_dump() for c in active_citations]
-    }
+    return {"answer": cleaned_answer, "citations": [c.model_dump() for c in active_citations]}
 
 
 def insufficient_context_node(state: RAGAgentState) -> Dict[str, Any]:
@@ -172,8 +162,4 @@ def insufficient_context_node(state: RAGAgentState) -> Dict[str, Any]:
         "Please ensure the relevant documents have been uploaded to this collection, or try rephrasing your question."
     )
     logger.info("[LangGraph Node] Insufficient context terminal node reached.")
-    return {
-        "answer": ans,
-        "citations": [],
-        "retrieved_chunks": []
-    }
+    return {"answer": ans, "citations": [], "retrieved_chunks": []}

@@ -1,5 +1,7 @@
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
+
 from sentence_transformers import CrossEncoder
+
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
 
@@ -27,12 +29,7 @@ class RerankingService:
                 logger.warning(f"Could not load Cross-Encoder '{model_name}': {e}. Falling back to cosine ranking.")
                 self._init_failed = True
 
-    def rerank(
-        self,
-        query: str,
-        candidates: List[Dict[str, Any]],
-        top_k: int = 5
-    ) -> List[Dict[str, Any]]:
+    def rerank(self, query: str, candidates: List[Dict[str, Any]], top_k: int = 5) -> List[Dict[str, Any]]:
         """Rerank candidates using CrossEncoder."""
         if not candidates:
             return []

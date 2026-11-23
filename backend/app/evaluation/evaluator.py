@@ -1,8 +1,11 @@
 import time
-from typing import List, Dict, Any
+from typing import Any, Dict, List
+
 from backend.app.evaluation.metrics import (
-    compute_hit_rate, compute_mrr, compute_context_precision,
-    compute_context_recall
+    compute_context_precision,
+    compute_context_recall,
+    compute_hit_rate,
+    compute_mrr,
 )
 from backend.app.services.retrieval_service import get_retrieval_service
 
@@ -17,7 +20,7 @@ class RAGEvaluator:
         collection_id: str = "default",
         top_k: int = 5,
         enable_hybrid: bool = True,
-        enable_reranking: bool = True
+        enable_reranking: bool = True,
     ) -> Dict[str, Any]:
         """Run evaluation over a test set with query, expected_chunk_ids, expected_text."""
         total_hit_rate = 0.0
@@ -36,7 +39,7 @@ class RAGEvaluator:
                 collection_id=collection_id,
                 top_k=top_k,
                 enable_hybrid=enable_hybrid,
-                enable_reranking=enable_reranking
+                enable_reranking=enable_reranking,
             )
             latencies.append((time.time() - t0) * 1000.0)
 
@@ -54,5 +57,5 @@ class RAGEvaluator:
             "mrr": round(total_mrr / n, 4),
             "context_precision_at_k": round(total_precision / n, 4),
             "context_recall_at_k": round(total_recall / n, 4),
-            "avg_latency_ms": round(sum(latencies) / len(latencies), 2) if latencies else 0.0
+            "avg_latency_ms": round(sum(latencies) / len(latencies), 2) if latencies else 0.0,
         }

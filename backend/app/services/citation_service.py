@@ -1,7 +1,8 @@
 import re
-from typing import List, Dict, Any, Tuple
-from backend.app.schemas.chat import CitationSchema
+from typing import Any, Dict, List, Tuple
+
 from backend.app.core.logging import logger
+from backend.app.schemas.chat import CitationSchema
 
 
 class CitationService:
@@ -29,24 +30,25 @@ class CitationService:
 
             snippet = content[:280] + ("..." if len(content) > 280 else "")
 
-            citations_lookup.append(CitationSchema(
-                citation_id=citation_num,
-                document_id=doc_id,
-                document_name=doc_name,
-                page_number=page_num if page_num and page_num > 0 else None,
-                section_title=section_title,
-                chunk_id=chunk_id,
-                snippet=snippet,
-                relevance_score=chunk.get("score")
-            ))
+            citations_lookup.append(
+                CitationSchema(
+                    citation_id=citation_num,
+                    document_id=doc_id,
+                    document_name=doc_name,
+                    page_number=page_num if page_num and page_num > 0 else None,
+                    section_title=section_title,
+                    chunk_id=chunk_id,
+                    snippet=snippet,
+                    relevance_score=chunk.get("score"),
+                )
+            )
 
         formatted_context = "\n---\n".join(context_blocks)
         return formatted_context, citations_lookup
 
     @staticmethod
     def validate_and_filter_citations(
-        answer_text: str,
-        available_citations: List[CitationSchema]
+        answer_text: str, available_citations: List[CitationSchema]
     ) -> Tuple[str, List[CitationSchema]]:
         """Find [1]-style citations, validate them, and remove hallucinated citations."""
         # Find all [X] patterns where X is an integer
@@ -69,7 +71,8 @@ class CitationService:
 
         # Only return citations that were actually referenced in the answer
         active_citations = [
-            c for c in available_citations if c.citation_id in referenced_ids and c.citation_id in valid_ids]
+            c for c in available_citations if c.citation_id in referenced_ids and c.citation_id in valid_ids
+        ]
 
         # If answer referenced none or context was empty, active_citations can be empty or fallback
         return cleaned_answer.strip(), active_citations

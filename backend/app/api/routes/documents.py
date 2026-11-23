@@ -1,7 +1,11 @@
 from typing import Optional
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException, status
+
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
+
 from backend.app.schemas.document import (
-    DocumentResponse, DocumentUploadResponse, DocumentListResponse
+    DocumentListResponse,
+    DocumentResponse,
+    DocumentUploadResponse,
 )
 from backend.app.services.document_service import get_document_service
 
@@ -13,15 +17,12 @@ async def upload_document(
     file: UploadFile = File(...),
     collection_id: str = Form("default"),
     chunk_size: Optional[int] = Form(None),
-    chunk_overlap: Optional[int] = Form(None)
+    chunk_overlap: Optional[int] = Form(None),
 ):
     """Upload and process a PDF or DOCX document with text extraction, chunking, and embedding."""
     doc_service = get_document_service()
     doc_meta = await doc_service.process_and_upload(
-        file=file,
-        collection_id=collection_id,
-        chunk_size=chunk_size,
-        chunk_overlap=chunk_overlap
+        file=file, collection_id=collection_id, chunk_size=chunk_size, chunk_overlap=chunk_overlap
     )
 
     doc_resp = DocumentResponse(
@@ -35,12 +36,12 @@ async def upload_document(
         total_pages=doc_meta.total_pages,
         total_chunks=doc_meta.total_chunks,
         status=doc_meta.status,
-        error_message=doc_meta.error_message
+        error_message=doc_meta.error_message,
     )
 
     return DocumentUploadResponse(
         document=doc_resp,
-        message=f"Document '{doc_meta.original_filename}' uploaded and indexed into {doc_meta.total_chunks} chunks."
+        message=f"Document '{doc_meta.original_filename}' uploaded and indexed into {doc_meta.total_chunks} chunks.",
     )
 
 
@@ -61,7 +62,7 @@ def list_documents(collection_id: Optional[str] = None):
             total_pages=d.total_pages,
             total_chunks=d.total_chunks,
             status=d.status,
-            error_message=d.error_message
+            error_message=d.error_message,
         )
         for d in docs
     ]
@@ -74,10 +75,7 @@ def get_document(document_id: str):
     doc_service = get_document_service()
     d = doc_service.get_document(document_id)
     if not d:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Document '{document_id}' not found."
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Document '{document_id}' not found.")
     return DocumentResponse(
         id=d.id,
         filename=d.filename,
@@ -89,7 +87,7 @@ def get_document(document_id: str):
         total_pages=d.total_pages,
         total_chunks=d.total_chunks,
         status=d.status,
-        error_message=d.error_message
+        error_message=d.error_message,
     )
 
 
@@ -99,8 +97,5 @@ def delete_document(document_id: str):
     doc_service = get_document_service()
     success = doc_service.delete_document(document_id)
     if not success:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Document '{document_id}' not found."
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Document '{document_id}' not found.")
     return {"message": f"Document '{document_id}' and all associated vector embeddings deleted."}

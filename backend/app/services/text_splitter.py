@@ -1,6 +1,8 @@
 import uuid
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
+
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
 from backend.app.services.document_loader import DocumentPage
@@ -17,7 +19,7 @@ class TextChunk:
         file_type: str,
         page_number: Optional[int],
         section_title: Optional[str],
-        chunk_index: int
+        chunk_index: int,
     ):
         self.chunk_id = chunk_id
         self.text = text
@@ -42,32 +44,23 @@ class TextChunk:
             "section_title": self.section_title or "",
             "chunk_index": self.chunk_index,
             "char_count": self.char_count,
-            "token_count_approx": self.token_count_approx
+            "token_count_approx": self.token_count_approx,
         }
 
 
 class TextSplitterService:
-    def __init__(
-        self,
-        chunk_size: Optional[int] = None,
-        chunk_overlap: Optional[int] = None
-    ):
+    def __init__(self, chunk_size: Optional[int] = None, chunk_overlap: Optional[int] = None):
         self.chunk_size = chunk_size or settings.DEFAULT_CHUNK_SIZE
         self.chunk_overlap = chunk_overlap or settings.DEFAULT_CHUNK_OVERLAP
         self.splitter = RecursiveCharacterTextSplitter(
             chunk_size=self.chunk_size,
             chunk_overlap=self.chunk_overlap,
             separators=["\n\n", "\n", ". ", "? ", "! ", " ", ""],
-            keep_separator=True
+            keep_separator=True,
         )
 
     def split_pages(
-        self,
-        pages: List[DocumentPage],
-        document_id: str,
-        document_name: str,
-        collection_id: str,
-        file_type: str
+        self, pages: List[DocumentPage], document_id: str, document_name: str, collection_id: str, file_type: str
     ) -> List[TextChunk]:
         """Split document pages into sized chunks preserving page/section metadata."""
         chunks: List[TextChunk] = []
@@ -94,7 +87,7 @@ class TextSplitterService:
                     file_type=file_type,
                     page_number=page.page_number,
                     section_title=page.section_title,
-                    chunk_index=global_chunk_idx
+                    chunk_index=global_chunk_idx,
                 )
                 chunks.append(chunk)
                 global_chunk_idx += 1

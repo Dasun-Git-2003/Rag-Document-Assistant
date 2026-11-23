@@ -1,6 +1,9 @@
 from fastapi import APIRouter, HTTPException, status
+
 from backend.app.schemas.collection import (
-    CollectionCreate, CollectionResponse, CollectionListResponse
+    CollectionCreate,
+    CollectionListResponse,
+    CollectionResponse,
 )
 from backend.app.services.document_service import get_document_service
 
@@ -18,7 +21,7 @@ def create_collection(payload: CollectionCreate):
         description=col.description,
         created_at=col.created_at,
         document_count=col.document_count,
-        chunk_count=col.chunk_count
+        chunk_count=col.chunk_count,
     )
 
 
@@ -34,7 +37,7 @@ def list_collections():
             description=c.description,
             created_at=c.created_at,
             document_count=c.document_count,
-            chunk_count=c.chunk_count
+            chunk_count=c.chunk_count,
         )
         for c in collections
     ]
@@ -47,8 +50,5 @@ def delete_collection(collection_id: str):
     doc_service = get_document_service()
     success = doc_service.delete_collection(collection_id)
     if not success:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Collection '{collection_id}' not found."
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Collection '{collection_id}' not found.")
     return {"message": f"Collection '{collection_id}' deleted successfully."}

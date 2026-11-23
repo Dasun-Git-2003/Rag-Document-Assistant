@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Base backend directory
@@ -40,11 +41,7 @@ class Settings(BaseSettings):
     # Memory
     MAX_HISTORY_TURNS: int = 5
 
-    model_config = SettingsConfigDict(
-        env_file=str(BACKEND_DIR / ".env"),
-        env_file_encoding="utf-8",
-        extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=str(BACKEND_DIR / ".env"), env_file_encoding="utf-8", extra="ignore")
 
 
 settings = Settings()

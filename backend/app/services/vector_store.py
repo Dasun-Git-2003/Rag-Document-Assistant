@@ -1,7 +1,9 @@
 import os
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
+
 import chromadb
 from chromadb.config import Settings as ChromaSettings
+
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
 from backend.app.services.text_splitter import TextChunk
@@ -21,7 +23,7 @@ class VectorStoreService:
         logger.info(f"Initializing ChromaDB PersistentClient at {settings.CHROMA_PERSIST_DIRECTORY}")
         self.client = chromadb.PersistentClient(
             path=settings.CHROMA_PERSIST_DIRECTORY,
-            settings=ChromaSettings(anonymized_telemetry=False, allow_reset=True)
+            settings=ChromaSettings(anonymized_telemetry=False, allow_reset=True),
         )
 
     def _get_collection_name(self, collection_id: str) -> str:
@@ -34,8 +36,7 @@ class VectorStoreService:
     def get_or_create_collection(self, collection_id: str):
         col_name = self._get_collection_name(collection_id)
         return self.client.get_or_create_collection(
-            name=col_name,
-            metadata={"collection_id": collection_id, "hnsw:space": "cosine"}
+            name=col_name, metadata={"collection_id": collection_id, "hnsw:space": "cosine"}
         )
 
     def add_chunks(self, chunks: List[TextChunk], embeddings: List[List[float]], collection_id: str):
@@ -51,25 +52,16 @@ class VectorStoreService:
         # ChromaDB allows max batch size of 5000
         batch_size = 500
         for i in range(0, len(chunks), batch_size):
-            batch_ids = ids[i:i + batch_size]
-            batch_docs = documents[i:i + batch_size]
-            batch_metas = metadatas[i:i + batch_size]
-            batch_embs = embeddings[i:i + batch_size]
+            batch_ids = ids[i : i + batch_size]
+            batch_docs = documents[i : i + batch_size]
+            batch_metas = metadatas[i : i + batch_size]
+            batch_embs = embeddings[i : i + batch_size]
 
-            collection.upsert(
-                ids=batch_ids,
-                documents=batch_docs,
-                metadatas=batch_metas,
-                embeddings=batch_embs
-            )
+            collection.upsert(ids=batch_ids, documents=batch_docs, metadatas=batch_metas, embeddings=batch_embs)
         logger.info(f"Upserted {len(chunks)} chunks into ChromaDB collection '{collection_id}'.")
 
     def similarity_search(
-        self,
-        query_embedding: List[float],
-        collection_id: str,
-        top_k: int = 5,
-        document_ids: Optional[List[str]] = None
+        self, query_embedding: List[float], collection_id: str, top_k: int = 5, document_ids: Optional[List[str]] = None
     ) -> List[Dict[str, Any]]:
         """Retrieve most similar chunks using cosine distance from ChromaDB."""
         try:
@@ -99,7 +91,7 @@ class VectorStoreService:
                 query_embeddings=[query_embedding],
                 n_results=n_results,
                 where=where_clause,
-                include=["documents", "metadatas", "distances"]
+                include=["documents", "metadatas", "distances"],
             )
 
             retrieved = []
@@ -113,13 +105,15 @@ class VectorStoreService:
                     distance = results["distances"][0][idx] if results.get("distances") else 0.0
                     similarity = max(0.0, min(1.0, 1.0 - distance))
 
-                    retrieved.append({
-                        "chunk_id": chunk_id,
-                        "content": doc_text,
-                        "metadata": meta,
-                        "score": similarity,
-                        "retrieval_method": "dense"
-                    })
+                    retrieved.append(
+                        {
+                            "chunk_id": chunk_id,
+                            "content": doc_text,
+                            "metadata": meta,
+                            "score": similarity,
+                            "retrieval_method": "dense",
+                        }
+                    )
             return retrieved
         except Exception as e:
             logger.error(f"Error querying ChromaDB: {str(e)}")
@@ -141,11 +135,13 @@ class VectorStoreService:
         chunks = []
         if data and data.get("ids"):
             for idx in range(len(data["ids"])):
-                chunks.append({
-                    "chunk_id": data["ids"][idx],
-                    "content": data["documents"][idx],
-                    "metadata": data["metadatas"][idx]
-                })
+                chunks.append(
+                    {
+                        "chunk_id": data["ids"][idx],
+                        "content": data["documents"][idx],
+                        "metadata": data["metadatas"][idx],
+                    }
+                )
         return chunks
 
     def delete_document_vectors(self, document_id: str, collection_id: str) -> int:

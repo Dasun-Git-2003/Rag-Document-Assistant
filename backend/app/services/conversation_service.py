@@ -1,11 +1,12 @@
-import os
 import json
+import os
 import uuid
 from datetime import datetime
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
+
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
-from backend.app.models.chat import Conversation, Message, Citation
+from backend.app.models.chat import Citation, Conversation, Message
 
 
 class ConversationService:
@@ -37,9 +38,7 @@ class ConversationService:
     def _save(self):
         try:
             os.makedirs(os.path.dirname(self.storage_path), exist_ok=True)
-            serializable = {
-                cid: c.model_dump() for cid, c in self._conversations.items()
-            }
+            serializable = {cid: c.model_dump() for cid, c in self._conversations.items()}
             with open(self.storage_path, "w", encoding="utf-8") as f:
                 json.dump(serializable, f, indent=2)
         except Exception as e:
@@ -53,7 +52,7 @@ class ConversationService:
             collection_id=collection_id,
             created_at=datetime.utcnow().isoformat(),
             updated_at=datetime.utcnow().isoformat(),
-            messages=[]
+            messages=[],
         )
         self._conversations[cid] = conv
         self._save()
@@ -84,7 +83,7 @@ class ConversationService:
         content: str,
         citations: Optional[List[Citation]] = None,
         retrieved_sources: Optional[List[Dict[str, Any]]] = None,
-        confidence_info: Optional[Dict[str, Any]] = None
+        confidence_info: Optional[Dict[str, Any]] = None,
     ) -> Message:
         conv = self.get_conversation(conversation_id)
         if not conv:
@@ -99,7 +98,7 @@ class ConversationService:
             timestamp=datetime.utcnow().isoformat(),
             citations=citations or [],
             retrieved_sources=retrieved_sources or [],
-            confidence_info=confidence_info or {}
+            confidence_info=confidence_info or {},
         )
         conv.messages.append(msg)
         conv.updated_at = datetime.utcnow().isoformat()
@@ -120,7 +119,7 @@ class ConversationService:
 
         turns = max_turns or settings.MAX_HISTORY_TURNS
         # each turn has user + assistant, so count up to turns * 2
-        history_msgs = conv.messages[-(turns * 2):]
+        history_msgs = conv.messages[-(turns * 2) :]
         return [{"role": m.role, "content": m.content} for m in history_msgs]
 
 

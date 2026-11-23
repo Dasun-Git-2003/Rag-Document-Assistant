@@ -1,15 +1,16 @@
-from langgraph.graph import StateGraph, END
-from backend.app.agents.state import RAGAgentState
+from langgraph.graph import END, StateGraph
+
 from backend.app.agents.nodes import (
-    question_classifier_node,
-    query_rewriter_node,
-    document_retriever_node,
-    retrieval_evaluator_node,
-    context_builder_node,
     answer_generator_node,
     citation_validator_node,
-    insufficient_context_node
+    context_builder_node,
+    document_retriever_node,
+    insufficient_context_node,
+    query_rewriter_node,
+    question_classifier_node,
+    retrieval_evaluator_node,
 )
+from backend.app.agents.state import RAGAgentState
 from backend.app.core.logging import logger
 
 
@@ -59,8 +60,8 @@ def build_rag_graph():
         {
             "context_builder": "context_builder",
             "query_rewriter": "query_rewriter",
-            "insufficient_context": "insufficient_context"
-        }
+            "insufficient_context": "insufficient_context",
+        },
     )
 
     # Context -> Generation -> Validation -> END

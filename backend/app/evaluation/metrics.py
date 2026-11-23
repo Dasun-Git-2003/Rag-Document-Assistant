@@ -1,5 +1,5 @@
-from typing import List
 import re
+from typing import List
 
 
 def compute_hit_rate(retrieved_chunk_ids: List[str], ground_truth_chunk_ids: List[str], top_k: int = 5) -> float:
@@ -22,9 +22,8 @@ def compute_mrr(retrieved_chunk_ids: List[str], ground_truth_chunk_ids: List[str
 
 
 def compute_context_precision(
-        retrieved_chunk_ids: List[str],
-        ground_truth_chunk_ids: List[str],
-        top_k: int = 5) -> float:
+    retrieved_chunk_ids: List[str], ground_truth_chunk_ids: List[str], top_k: int = 5
+) -> float:
     """Precision@K: proportion of top_k retrieved chunks that are relevant."""
     if not retrieved_chunk_ids:
         return 0.0

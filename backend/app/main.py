@@ -1,9 +1,11 @@
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from backend.app.api.routes import chat, collections, documents, health
 from backend.app.core.config import settings
-from backend.app.core.logging import setup_logging, logger
-from backend.app.api.routes import health, collections, documents, chat
+from backend.app.core.logging import logger, setup_logging
 from backend.app.services.embedding_service import get_embedding_service
 from backend.app.services.vector_store import get_vector_store
 
@@ -24,6 +26,7 @@ async def lifespan(app: FastAPI):
     # Shutdown actions
     logger.info("Shutting down IntelliDocs Application.")
 
+
 app = FastAPI(
     title="IntelliDocs - AI-Powered RAG Document Assistant API",
     description=(
@@ -33,7 +36,8 @@ app = FastAPI(
     version=settings.APP_VERSION,
     lifespan=lifespan,
     docs_url="/docs",
-    redoc_url="/redoc")
+    redoc_url="/redoc",
+)
 
 # CORS configuration
 app.add_middleware(
@@ -53,9 +57,4 @@ app.include_router(chat.router, prefix=settings.API_V1_PREFIX)
 
 @app.get("/")
 def root():
-    return {
-        "app": settings.APP_NAME,
-        "version": settings.APP_VERSION,
-        "status": "online",
-        "docs": "/docs"
-    }
+    return {"app": settings.APP_NAME, "version": settings.APP_VERSION, "status": "online", "docs": "/docs"}

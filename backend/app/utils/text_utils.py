@@ -1,5 +1,5 @@
-import re
 import hashlib
+import re
 
 
 def clean_text(text: str) -> str:

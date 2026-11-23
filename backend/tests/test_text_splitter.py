@@ -8,21 +8,17 @@ def test_chunking_with_metadata_propagation():
         DocumentPage(
             text="First long paragraph demonstrating recursive splitting logic across sentences. " * 5,
             page_number=1,
-            section_title="Introduction"
+            section_title="Introduction",
         ),
         DocumentPage(
             text="Second page content covering retrieval and generation techniques. " * 5,
             page_number=2,
-            section_title="Retrieval"
-        )
+            section_title="Retrieval",
+        ),
     ]
 
     chunks = splitter.split_pages(
-        pages=pages,
-        document_id="doc_123",
-        document_name="sample.pdf",
-        collection_id="test_coll",
-        file_type="pdf"
+        pages=pages, document_id="doc_123", document_name="sample.pdf", collection_id="test_coll", file_type="pdf"
     )
 
     assert len(chunks) > 2

@@ -1,10 +1,12 @@
 import os
+
 from fastapi import APIRouter
+
 from backend.app.core.config import settings
 from backend.app.schemas.common import HealthResponse, StatsResponse
+from backend.app.services.conversation_service import get_conversation_service
 from backend.app.services.document_service import get_document_service
 from backend.app.services.vector_store import get_vector_store
-from backend.app.services.conversation_service import get_conversation_service
 
 router = APIRouter(tags=["System"])
 
@@ -34,7 +36,7 @@ def get_health():
         embedding_dimension=settings.EMBEDDING_DIMENSION,
         chromadb_status=chroma_ok,
         total_collections=len(collections),
-        total_documents=len(documents)
+        total_documents=len(documents),
     )
 
 
@@ -68,5 +70,5 @@ def get_system_stats():
         embedding_model=settings.EMBEDDING_MODEL_NAME,
         embedding_dimension=settings.EMBEDDING_DIMENSION,
         reranker_model=settings.RERANKER_MODEL_NAME,
-        upload_storage_mb=storage_mb
+        upload_storage_mb=storage_mb,
     )

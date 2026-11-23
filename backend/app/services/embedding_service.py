@@ -1,5 +1,7 @@
 from typing import List, Optional
+
 from sentence_transformers import SentenceTransformer
+
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
 
@@ -37,10 +39,7 @@ class EmbeddingService:
         try:
             # normalize_embeddings=True provides cosine similarity directly via dot product
             embeddings = self.model.encode(
-                texts,
-                batch_size=batch_size,
-                show_progress_bar=False,
-                normalize_embeddings=True
+                texts, batch_size=batch_size, show_progress_bar=False, normalize_embeddings=True
             )
             return embeddings.tolist()
         except Exception as e:
@@ -56,6 +55,7 @@ class EmbeddingService:
 
     def get_dimension(self) -> int:
         return settings.EMBEDDING_DIMENSION
+
 
 # Global singleton accessor
 

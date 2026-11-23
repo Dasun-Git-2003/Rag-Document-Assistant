@@ -1,15 +1,15 @@
 import json
-from typing import List, Dict, Any, AsyncGenerator
+from typing import Any, AsyncGenerator, Dict, List
+
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
-from backend.app.schemas.chat import (
-    ChatRequest, ChatResponse, RetrievedSourceSchema
-)
-from backend.app.services.retrieval_service import get_retrieval_service
+from backend.app.schemas.chat import ChatRequest, ChatResponse, RetrievedSourceSchema
 from backend.app.services.citation_service import get_citation_service
 from backend.app.services.conversation_service import get_conversation_service
+from backend.app.services.retrieval_service import get_retrieval_service
 
 SYSTEM_PROMPT = (
     "You are IntelliDocs, an AI document research assistant.\n\n"
@@ -81,10 +81,7 @@ class RAGService:
 
         try:
             self._llm = ChatGoogleGenerativeAI(
-                model=settings.GEMINI_MODEL,
-                google_api_key=api_key,
-                temperature=settings.LLM_TEMPERATURE,
-                max_retries=2
+                model=settings.GEMINI_MODEL, google_api_key=api_key, temperature=settings.LLM_TEMPERATURE, max_retries=2
             )
             logger.info(f"Gemini LLM initialized with model {settings.GEMINI_MODEL}")
         except Exception as e:
@@ -97,9 +94,7 @@ class RAGService:
             return question
 
         try:
-            formatted_history = "\n".join(
-                [f"{m['role'].capitalize()}: {m['content']}" for m in history[-4:]]
-            )
+            formatted_history = "\n".join([f"{m['role'].capitalize()}: {m['content']}" for m in history[-4:]])
             prompt = REWRITE_PROMPT.format(history=formatted_history, question=question)
             res = self._llm.invoke([HumanMessage(content=prompt)])
             raw_text = extract_text(res.content)
@@ -110,10 +105,7 @@ class RAGService:
             logger.warning(f"Query rewrite failed: {e}. Using original question.")
             return question
 
-    def generate_answer(
-        self,
-        request: ChatRequest
-    ) -> ChatResponse:
+    def generate_answer(self, request: ChatRequest) -> ChatResponse:
         """Standard synchronous RAG QA answer generation."""
         # 1. Setup conversation session
         conv_id = request.conversation_id
@@ -133,7 +125,7 @@ class RAGService:
             top_k=top_k,
             document_ids=request.document_ids,
             enable_hybrid=request.enable_hybrid if request.enable_hybrid is not None else True,
-            enable_reranking=request.enable_reranking if request.enable_reranking is not None else True
+            enable_reranking=request.enable_reranking if request.enable_reranking is not None else True,
         )
 
         # 4. Handle empty retrieval or empty collection
@@ -152,7 +144,7 @@ class RAGService:
                 citations=[],
                 retrieved_sources=[],
                 relevance_info={"status": "no_context_found", "chunks_retrieved": 0},
-                used_workflow="standard_rag"
+                used_workflow="standard_rag",
             )
 
         # 5. Format context and citations lookup
@@ -160,9 +152,7 @@ class RAGService:
 
         # 6. Generate answer via Gemini
         prompt_content = SYSTEM_PROMPT.format(context=formatted_context)
-        messages = [
-            SystemMessage(content=prompt_content)
-        ]
+        messages = [SystemMessage(content=prompt_content)]
         # Include last 2 conversational turns for conversational grounding
         for h in history[-4:]:
             if h["role"] == "user":
@@ -175,7 +165,9 @@ class RAGService:
                 content=(
                     f"Question: {request.message}\n"
                     "Provide an answer with citations based strictly on the provided context."
-                )))
+                )
+            )
+        )
 
         try:
             if not self._llm:
@@ -197,26 +189,30 @@ class RAGService:
         # Convert retrieved chunks to schema
         source_schemas = [
             RetrievedSourceSchema(
-                chunk_id=c.get(
-                    "chunk_id", ""), document_id=c.get(
-                    "metadata", {}).get(
-                    "document_id", ""), document_name=c.get(
-                        "metadata", {}).get(
-                            "document_name", ""), page_number=c.get(
-                                "metadata", {}).get("page_number") if c.get(
-                                    "metadata", {}).get(
-                                        "page_number", -1) > 0 else None, section_title=c.get(
-                                            "metadata", {}).get("section_title") or None, content=c.get(
-                                                "content", ""), score=c.get(
-                                                    "score", 0.0), retrieval_method=c.get(
-                                                        "retrieval_method", "dense")) for c in retrieved_chunks]
+                chunk_id=c.get("chunk_id", ""),
+                document_id=c.get("metadata", {}).get("document_id", ""),
+                document_name=c.get("metadata", {}).get("document_name", ""),
+                page_number=(
+                    c.get("metadata", {}).get("page_number")
+                    if c.get("metadata", {}).get("page_number", -1) > 0
+                    else None
+                ),
+                section_title=c.get("metadata", {}).get("section_title") or None,
+                content=c.get("content", ""),
+                score=c.get("score", 0.0),
+                retrieval_method=c.get("retrieval_method", "dense"),
+            )
+            for c in retrieved_chunks
+        ]
 
         # 8. Record in conversation history
         self.conversation_service.add_message(conv_id, "user", request.message)
         self.conversation_service.add_message(
-            conv_id, "assistant", cleaned_answer,
+            conv_id,
+            "assistant",
+            cleaned_answer,
             citations=[c.model_dump() for c in active_citations],
-            retrieved_sources=[s.model_dump() for s in source_schemas]
+            retrieved_sources=[s.model_dump() for s in source_schemas],
         )
 
         avg_score = sum(s.score for s in source_schemas) / len(source_schemas) if source_schemas else 0.0
@@ -230,15 +226,12 @@ class RAGService:
                 "chunks_retrieved": len(retrieved_chunks),
                 "active_citations_count": len(active_citations),
                 "average_retrieval_score": round(avg_score, 4),
-                "rewritten_query": search_query
+                "rewritten_query": search_query,
             },
-            used_workflow="standard_rag"
+            used_workflow="standard_rag",
         )
 
-    async def generate_answer_stream(
-        self,
-        request: ChatRequest
-    ) -> AsyncGenerator[str, None]:
+    async def generate_answer_stream(self, request: ChatRequest) -> AsyncGenerator[str, None]:
         """Streaming answer generation using Server-Sent Events (SSE)."""
         conv_id = request.conversation_id
         if not conv_id:
@@ -255,24 +248,26 @@ class RAGService:
             top_k=top_k,
             document_ids=request.document_ids,
             enable_hybrid=request.enable_hybrid if request.enable_hybrid is not None else True,
-            enable_reranking=request.enable_reranking if request.enable_reranking is not None else True
+            enable_reranking=request.enable_reranking if request.enable_reranking is not None else True,
         )
 
         source_schemas = [
             RetrievedSourceSchema(
-                chunk_id=c.get(
-                    "chunk_id", ""), document_id=c.get(
-                    "metadata", {}).get(
-                    "document_id", ""), document_name=c.get(
-                        "metadata", {}).get(
-                            "document_name", ""), page_number=c.get(
-                                "metadata", {}).get("page_number") if c.get(
-                                    "metadata", {}).get(
-                                        "page_number", -1) > 0 else None, section_title=c.get(
-                                            "metadata", {}).get("section_title") or None, content=c.get(
-                                                "content", ""), score=c.get(
-                                                    "score", 0.0), retrieval_method=c.get(
-                                                        "retrieval_method", "dense")) for c in retrieved_chunks]
+                chunk_id=c.get("chunk_id", ""),
+                document_id=c.get("metadata", {}).get("document_id", ""),
+                document_name=c.get("metadata", {}).get("document_name", ""),
+                page_number=(
+                    c.get("metadata", {}).get("page_number")
+                    if c.get("metadata", {}).get("page_number", -1) > 0
+                    else None
+                ),
+                section_title=c.get("metadata", {}).get("section_title") or None,
+                content=c.get("content", ""),
+                score=c.get("score", 0.0),
+                retrieval_method=c.get("retrieval_method", "dense"),
+            )
+            for c in retrieved_chunks
+        ]
 
         if not retrieved_chunks:
             no_info_ans = (
@@ -282,12 +277,14 @@ class RAGService:
             self.conversation_service.add_message(conv_id, "user", request.message)
             self.conversation_service.add_message(conv_id, "assistant", no_info_ans)
             yield f"data: {json.dumps({'type': 'token', 'content': no_info_ans})}\n\n"
-            end_payload = json.dumps({
-                "type": "end",
-                "conversation_id": conv_id,
-                "citations": [],
-                "sources": [],
-            })
+            end_payload = json.dumps(
+                {
+                    "type": "end",
+                    "conversation_id": conv_id,
+                    "citations": [],
+                    "sources": [],
+                }
+            )
             yield f"data: {end_payload}\n\n"
             return
 
@@ -305,7 +302,9 @@ class RAGService:
                 content=(
                     f"Question: {request.message}\n"
                     "Provide an answer with citations based strictly on the provided context."
-                )))
+                )
+            )
+        )
 
         if not self._llm:
             self._init_llm()
@@ -335,17 +334,21 @@ class RAGService:
 
         self.conversation_service.add_message(conv_id, "user", request.message)
         self.conversation_service.add_message(
-            conv_id, "assistant", cleaned_answer,
+            conv_id,
+            "assistant",
+            cleaned_answer,
             citations=[c.model_dump() for c in active_citations],
-            retrieved_sources=[s.model_dump() for s in source_schemas]
+            retrieved_sources=[s.model_dump() for s in source_schemas],
         )
 
-        end_payload = json.dumps({
-            "type": "end",
-            "conversation_id": conv_id,
-            "citations": [c.model_dump() for c in active_citations],
-            "sources": [s.model_dump() for s in source_schemas],
-        })
+        end_payload = json.dumps(
+            {
+                "type": "end",
+                "conversation_id": conv_id,
+                "citations": [c.model_dump() for c in active_citations],
+                "sources": [s.model_dump() for s in source_schemas],
+            }
+        )
         yield f"data: {end_payload}\n\n"
 
 

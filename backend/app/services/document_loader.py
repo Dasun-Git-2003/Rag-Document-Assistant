@@ -1,8 +1,10 @@
 import io
 from pathlib import Path
 from typing import List, Optional
-import pypdf
+
 import docx
+import pypdf
+
 from backend.app.core.logging import logger
 from backend.app.utils.text_utils import clean_text
 
@@ -28,11 +30,9 @@ class DocumentLoaderService:
                 extracted = page.extract_text() or ""
                 cleaned = clean_text(extracted)
                 if cleaned:
-                    pages.append(DocumentPage(
-                        text=cleaned,
-                        page_number=page_idx + 1,
-                        section_title=f"Page {page_idx + 1}"
-                    ))
+                    pages.append(
+                        DocumentPage(text=cleaned, page_number=page_idx + 1, section_title=f"Page {page_idx + 1}")
+                    )
         except Exception as e:
             logger.error(f"Failed to read PDF '{filename}': {str(e)}")
             raise ValueError(f"Error parsing PDF '{filename}': {str(e)}")
@@ -63,11 +63,13 @@ class DocumentLoaderService:
                     if current_paragraphs:
                         section_text = clean_text("\n".join(current_paragraphs))
                         if section_text:
-                            pages.append(DocumentPage(
-                                text=section_text,
-                                page_number=None,
-                                section_title=f"Section {section_index}: {current_section}"
-                            ))
+                            pages.append(
+                                DocumentPage(
+                                    text=section_text,
+                                    page_number=None,
+                                    section_title=f"Section {section_index}: {current_section}",
+                                )
+                            )
                             section_index += 1
                         current_paragraphs = []
                     current_section = text
@@ -78,11 +80,13 @@ class DocumentLoaderService:
             if current_paragraphs:
                 section_text = clean_text("\n".join(current_paragraphs))
                 if section_text:
-                    pages.append(DocumentPage(
-                        text=section_text,
-                        page_number=None,
-                        section_title=f"Section {section_index}: {current_section}"
-                    ))
+                    pages.append(
+                        DocumentPage(
+                            text=section_text,
+                            page_number=None,
+                            section_title=f"Section {section_index}: {current_section}",
+                        )
+                    )
 
             # Also inspect tables in DOCX
             for t_idx, table in enumerate(doc.tables):
@@ -91,11 +95,13 @@ class DocumentLoaderService:
                     cells = [c.text.strip() for c in row.cells]
                     table_lines.append(" | ".join(cells))
                 if table_lines:
-                    pages.append(DocumentPage(
-                        text=clean_text("\n".join(table_lines)),
-                        page_number=None,
-                        section_title=f"Table {t_idx + 1}"
-                    ))
+                    pages.append(
+                        DocumentPage(
+                            text=clean_text("\n".join(table_lines)),
+                            page_number=None,
+                            section_title=f"Table {t_idx + 1}",
+                        )
+                    )
 
         except Exception as e:
             logger.error(f"Failed to read DOCX '{filename}': {str(e)}")

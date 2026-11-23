@@ -1,10 +1,12 @@
-import numpy as np
-from backend.app.services.embedding_service import get_embedding_service
-from backend.app.services.text_splitter import TextSplitterService
-from backend.app.services.document_loader import DocumentPage
 import sys
 import time
 from pathlib import Path
+
+import numpy as np
+
+from backend.app.services.document_loader import DocumentPage
+from backend.app.services.embedding_service import get_embedding_service
+from backend.app.services.text_splitter import TextSplitterService
 
 # Add backend directory to sys.path
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -35,7 +37,7 @@ TEST_QUERIES = [
     "What are the trade-offs of chunk size in recursive text splitting?",
     "How does all-MiniLM-L6-v2 represent text in ChromaDB?",
     "What role does BM25 and Reciprocal Rank Fusion play in hybrid search?",
-    "How does IntelliDocs validate citations and prevent fabrications?"
+    "How does IntelliDocs validate citations and prevent fabrications?",
 ]
 
 
@@ -67,7 +69,7 @@ def run_chunking_experiment():
             document_id="eval_doc_01",
             document_name="architecture_eval.pdf",
             collection_id="eval_coll",
-            file_type="pdf"
+            file_type="pdf",
         )
         chunking_time = (time.time() - t0) * 1000.0
 
@@ -95,15 +97,17 @@ def run_chunking_experiment():
         avg_latency = sum(retrieval_latencies) / len(retrieval_latencies)
         avg_top_sim = sum(similarities) / len(similarities)
 
-        results.append({
-            "strategy": strat["name"],
-            "chunk_size": strat["chunk_size"],
-            "chunk_count": len(chunks),
-            "chunking_time_ms": round(chunking_time, 2),
-            "embedding_time_ms": round(emb_time, 2),
-            "avg_retrieval_latency_ms": round(avg_latency, 2),
-            "avg_top_cosine_similarity": round(avg_top_sim, 4),
-        })
+        results.append(
+            {
+                "strategy": strat["name"],
+                "chunk_size": strat["chunk_size"],
+                "chunk_count": len(chunks),
+                "chunking_time_ms": round(chunking_time, 2),
+                "embedding_time_ms": round(emb_time, 2),
+                "avg_retrieval_latency_ms": round(avg_latency, 2),
+                "avg_top_cosine_similarity": round(avg_top_sim, 4),
+            }
+        )
 
     # Display comparison table
     print("\n" + "=" * 90)

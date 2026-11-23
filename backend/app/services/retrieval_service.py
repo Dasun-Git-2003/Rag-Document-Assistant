@@ -1,11 +1,13 @@
 import re
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
+
 from rank_bm25 import BM25Okapi
+
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
 from backend.app.services.embedding_service import get_embedding_service
-from backend.app.services.vector_store import get_vector_store
 from backend.app.services.reranking_service import get_reranking_service
+from backend.app.services.vector_store import get_vector_store
 
 
 def tokenize_for_bm25(text: str) -> List[str]:
@@ -20,27 +22,16 @@ class RetrievalService:
         self.reranking_service = get_reranking_service()
 
     def search_dense(
-        self,
-        query: str,
-        collection_id: str,
-        top_k: int = 5,
-        document_ids: Optional[List[str]] = None
+        self, query: str, collection_id: str, top_k: int = 5, document_ids: Optional[List[str]] = None
     ) -> List[Dict[str, Any]]:
         """Dense vector retrieval via ChromaDB."""
         query_emb = self.embedding_service.embed_query(query)
         return self.vector_store.similarity_search(
-            query_embedding=query_emb,
-            collection_id=collection_id,
-            top_k=top_k,
-            document_ids=document_ids
+            query_embedding=query_emb, collection_id=collection_id, top_k=top_k, document_ids=document_ids
         )
 
     def search_bm25(
-        self,
-        query: str,
-        collection_id: str,
-        top_k: int = 5,
-        document_ids: Optional[List[str]] = None
+        self, query: str, collection_id: str, top_k: int = 5, document_ids: Optional[List[str]] = None
     ) -> List[Dict[str, Any]]:
         """Sparse BM25 retrieval over documents in collection."""
         all_chunks = self.vector_store.get_all_chunks_in_collection(collection_id)
@@ -49,10 +40,7 @@ class RetrievalService:
 
         # Filter by document_ids if provided
         if document_ids:
-            all_chunks = [
-                c for c in all_chunks
-                if c["metadata"].get("document_id") in document_ids
-            ]
+            all_chunks = [c for c in all_chunks if c["metadata"].get("document_id") in document_ids]
 
         if not all_chunks:
             return []
@@ -86,7 +74,7 @@ class RetrievalService:
         document_ids: Optional[List[str]] = None,
         dense_weight: float = 0.6,
         bm25_weight: float = 0.4,
-        rrf_k: int = 60
+        rrf_k: int = 60,
     ) -> List[Dict[str, Any]]:
         """Combine Dense Vector and BM25 search using Reciprocal Rank Fusion (RRF)."""
         fetch_k = max(top_k * 2, 10)
@@ -134,7 +122,7 @@ class RetrievalService:
         document_ids: Optional[List[str]] = None,
         enable_hybrid: bool = True,
         enable_reranking: bool = True,
-        threshold: Optional[float] = None
+        threshold: Optional[float] = None,
     ) -> List[Dict[str, Any]]:
         """Main retrieval entry point with hybrid search, re-ranking, and thresholding."""
         logger.info(
@@ -148,17 +136,11 @@ class RetrievalService:
         fetch_k = top_k * 2 if enable_reranking else top_k
         if enable_hybrid and settings.ENABLE_HYBRID_SEARCH:
             candidates = self.hybrid_search(
-                query=query,
-                collection_id=collection_id,
-                top_k=fetch_k,
-                document_ids=document_ids
+                query=query, collection_id=collection_id, top_k=fetch_k, document_ids=document_ids
             )
         else:
             candidates = self.search_dense(
-                query=query,
-                collection_id=collection_id,
-                top_k=fetch_k,
-                document_ids=document_ids
+                query=query, collection_id=collection_id, top_k=fetch_k, document_ids=document_ids
             )
 
         if not candidates:

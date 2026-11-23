@@ -1,6 +1,8 @@
 import io
+
 import docx
 from pypdf import PdfWriter
+
 from backend.app.services.document_loader import DocumentLoaderService
 
 

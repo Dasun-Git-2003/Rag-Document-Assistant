@@ -10,7 +10,7 @@ def test_citation_validation_and_cleaning():
             document_name="Paper_A.pdf",
             page_number=4,
             chunk_id="c1",
-            snippet="Supervised learning uses labeled training data."
+            snippet="Supervised learning uses labeled training data.",
         ),
         CitationSchema(
             citation_id=2,
@@ -18,8 +18,8 @@ def test_citation_validation_and_cleaning():
             document_name="Paper_B.pdf",
             page_number=10,
             chunk_id="c2",
-            snippet="Unsupervised learning finds hidden patterns."
-        )
+            snippet="Unsupervised learning finds hidden patterns.",
+        ),
     ]
 
     # Model generates citation [1] and hallucinated [99]
