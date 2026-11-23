@@ -276,8 +276,8 @@ class RAGService:
             )
             self.conversation_service.add_message(conv_id, "user", request.message)
             self.conversation_service.add_message(conv_id, "assistant", no_info_ans)
-            yield f"data: {json.dumps({'type': 'token', 'content': no_info_ans})}\n\n"
-            end_payload = json.dumps(
+            yield json.dumps({"type": "token", "content": no_info_ans})
+            yield json.dumps(
                 {
                     "type": "end",
                     "conversation_id": conv_id,
@@ -285,7 +285,6 @@ class RAGService:
                     "sources": [],
                 }
             )
-            yield f"data: {end_payload}\n\n"
             return
 
         formatted_context, citations_lookup = self.citation_service.format_sources_for_context(retrieved_chunks)
@@ -316,16 +315,16 @@ class RAGService:
                     token = extract_text(chunk.content)
                     if token:
                         accumulated_answer += token
-                        yield f"data: {json.dumps({'type': 'token', 'content': token})}\n\n"
+                        yield json.dumps({"type": "token", "content": token})
             else:
                 fallback = f"[Fallback Mode] Context: {formatted_context[:200]}"
                 accumulated_answer = fallback
-                yield f"data: {json.dumps({'type': 'token', 'content': fallback})}\n\n"
+                yield json.dumps({"type": "token", "content": fallback})
         except Exception as e:
             logger.error(f"Streaming error: {e}")
-            err_msg = f"\n[Model stream interrupted: {str(e)}]"
+            err_msg = f"\n[Model temporarily unavailable. Please try again shortly. Error: {str(e)[:120]}]"
             accumulated_answer += err_msg
-            yield f"data: {json.dumps({'type': 'token', 'content': err_msg})}\n\n"
+            yield json.dumps({"type": "token", "content": err_msg})
 
         # Validate citations
         cleaned_answer, active_citations = self.citation_service.validate_and_filter_citations(
@@ -341,7 +340,7 @@ class RAGService:
             retrieved_sources=[s.model_dump() for s in source_schemas],
         )
 
-        end_payload = json.dumps(
+        yield json.dumps(
             {
                 "type": "end",
                 "conversation_id": conv_id,
@@ -349,7 +348,6 @@ class RAGService:
                 "sources": [s.model_dump() for s in source_schemas],
             }
         )
-        yield f"data: {end_payload}\n\n"
 
 
 def get_rag_service() -> RAGService:
