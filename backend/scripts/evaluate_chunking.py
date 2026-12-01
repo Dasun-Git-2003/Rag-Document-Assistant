@@ -35,7 +35,7 @@ SAMPLE_DOCUMENT_TEXT = (
 TEST_QUERIES = [
     "What is Retrieval-Augmented Generation and how does it prevent hallucinations?",
     "What are the trade-offs of chunk size in recursive text splitting?",
-    "How does all-MiniLM-L6-v2 represent text in ChromaDB?",
+    "How does the embedding model represent text in ChromaDB?",
     "What role does BM25 and Reciprocal Rank Fusion play in hybrid search?",
     "How does IntelliDocs validate citations and prevent fabrications?",
 ]

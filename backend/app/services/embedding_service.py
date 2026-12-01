@@ -46,11 +46,16 @@ class EmbeddingService:
 
         try:
             documents = [f"title: none | text: {text}" for text in texts]
-            return self.model.embed_documents(
+            embeddings = self.model.embed_documents(
                 documents,
                 batch_size=min(batch_size, 100),
                 output_dimensionality=settings.EMBEDDING_DIMENSION,
             )
+            if len(embeddings) != len(texts) or any(
+                len(embedding) != settings.EMBEDDING_DIMENSION for embedding in embeddings
+            ):
+                raise ValueError("Google returned document embeddings with an unexpected count or dimension.")
+            return embeddings
         except Exception as e:
             logger.error(f"Batch embedding generation failed: {e}")
             raise RuntimeError(f"Embedding generation error: {e}") from e
@@ -61,10 +66,13 @@ class EmbeddingService:
             raise ValueError("Query string cannot be empty for embedding.")
 
         try:
-            return self.model.embed_query(
+            embedding = self.model.embed_query(
                 f"task: question answering | query: {query}",
                 output_dimensionality=settings.EMBEDDING_DIMENSION,
             )
+            if len(embedding) != settings.EMBEDDING_DIMENSION:
+                raise ValueError("Google returned a query embedding with an unexpected dimension.")
+            return embedding
         except Exception as e:
             logger.error(f"Query embedding generation failed: {e}")
             raise RuntimeError(f"Query embedding error: {e}") from e

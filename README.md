@@ -71,7 +71,9 @@ Streaming SSE Output & Interactive Citation Drawer
 
 ---
 
-## 🔬 Experimental Evaluation: Chunk Size Analysis
+## 🔬 Experimental Evaluation: Chunk Size Analysis (Historical Baseline)
+
+The results below were collected with the previous local MiniLM embedding model. They are retained as a historical chunking baseline and do not represent measured performance for the current Gemini embedding model.
 
 IntelliDocs includes an automated evaluation benchmark (`backend/scripts/evaluate_chunking.py`) comparing three chunking strategies:
 

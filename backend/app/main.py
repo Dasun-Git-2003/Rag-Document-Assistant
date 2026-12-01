@@ -28,8 +28,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="IntelliDocs - AI-Powered RAG Document Assistant API",
     description=(
-        "Enterprise-grade RAG backend with semantic vector search, BM25 hybrid retrieval, "
-        "cross-encoder re-ranking, and grounded Google Gemini answers."
+        "RAG backend with Google-hosted embeddings, BM25 hybrid retrieval, and grounded Google Gemini answers. "
+        "Optional local cross-encoder re-ranking is disabled by default."
     ),
     version=settings.APP_VERSION,
     lifespan=lifespan,
