@@ -1,39 +1,50 @@
 import React from 'react';
-import { Bot, BarChart3, Database } from 'lucide-react';
+import { BookOpen, BarChart3, Database, Menu } from 'lucide-react';
 import type { HealthStatus, CollectionItem } from '../types';
 
 interface NavbarProps {
   health: HealthStatus | null;
   activeCollection: CollectionItem | null;
   onOpenStats: () => void;
+  onToggleSidebar: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   health,
   activeCollection,
   onOpenStats,
+  onToggleSidebar,
 }) => {
   return (
-    <header className="h-14 border-b border-navy-800 bg-navy-900/90 backdrop-blur-md px-4 flex items-center justify-between select-none z-30">
+    <header className="notebook-header border-b border-navy-800 flex items-center justify-between select-none z-30">
       {/* Brand */}
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-600 via-brand-500 to-purple-400 flex items-center justify-center shadow-lg shadow-brand-500/20">
-          <Bot className="w-5 h-5 text-white" />
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          className="notebook-mobile-menu"
+          aria-label="Open sources and conversations"
+          title="Open navigation"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+        <div className="notebook-brand-mark flex items-center justify-center">
+          <BookOpen className="w-[18px] h-[18px]" />
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-bold text-base tracking-tight text-white">IntelliDocs</span>
-            <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-300 border border-brand-500/30">
-              RAG Assistant
+            <span className="font-semibold text-[15px] tracking-tight text-white">IntelliDocs</span>
+            <span className="hidden sm:inline text-[10px] font-medium px-2 py-1 rounded-full bg-navy-850 text-gray-500">
+              Research workspace
             </span>
           </div>
         </div>
       </div>
 
       {/* Center: Active Collection Badge */}
-      <div className="hidden md:flex items-center gap-2 text-xs text-gray-400 bg-navy-950/80 px-3 py-1.5 rounded-full border border-navy-800">
-        <Database className="w-3.5 h-3.5 text-brand-400" />
-        <span>Active Collection:</span>
+      <div className="hidden md:flex items-center gap-2 text-xs text-gray-400 px-3 py-1.5 rounded-full">
+        <Database className="w-3.5 h-3.5 text-brand-400" aria-hidden="true" />
+        <span>Notebook</span>
         <span className="font-semibold text-gray-200">
           {activeCollection ? activeCollection.name : 'Default'}
         </span>
@@ -42,25 +53,29 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Right Controls */}
       <div className="flex items-center gap-3">
         {/* Health Indicator */}
-        <div className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md bg-navy-800/80 border border-navy-700/60 text-gray-300">
+        <div className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full bg-navy-850 text-gray-500">
           <div
             className={`w-2 h-2 rounded-full ${
-              health?.status === 'healthy' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+              health?.status === 'healthy' ? 'bg-emerald-500' : 'bg-amber-500'
             }`}
           />
           <span className="hidden sm:inline">
-            {health?.gemini_configured ? 'Gemini 1.5 Flash' : 'LLM Initialized'}
+            {!health
+              ? 'Connecting'
+              : health.gemini_configured
+                ? 'AI ready'
+                : 'AI unavailable'}
           </span>
         </div>
 
         {/* System Stats Button */}
         <button
           onClick={onOpenStats}
-          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-navy-800 hover:bg-navy-700 text-gray-200 border border-navy-700 hover:border-brand-500/40 transition-colors shadow-sm"
+          className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-full bg-navy-850 hover:bg-navy-800 text-gray-300 border border-transparent hover:border-navy-700 transition-colors"
           title="System Architecture & Vector Stats"
         >
-          <BarChart3 className="w-3.5 h-3.5 text-brand-400" />
-          <span className="font-medium">System Stats</span>
+          <BarChart3 className="w-3.5 h-3.5 text-brand-400" aria-hidden="true" />
+          <span className="font-medium">Workspace stats</span>
         </button>
       </div>
     </header>

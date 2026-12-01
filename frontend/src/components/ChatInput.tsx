@@ -48,11 +48,11 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   };
 
   return (
-    <div className="p-4 border-t border-navy-800 bg-navy-900/90 backdrop-blur-md">
+    <div className="notebook-chat-footer border-t">
       <div className="max-w-4xl mx-auto">
         <form
           onSubmit={handleSubmit}
-          className="relative flex items-end gap-2 bg-navy-950 border border-navy-700/80 focus-within:border-brand-500 rounded-xl p-2 shadow-inner transition-colors"
+          className="notebook-chat-input relative flex items-end gap-2 border transition-all"
         >
           <textarea
             ref={textareaRef}
@@ -64,7 +64,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             placeholder={
               disabled
                 ? 'Upload a document to begin questioning...'
-                : 'Ask a grounded question about your uploaded documents... (Shift+Enter for newline)'
+                : 'Ask anything about your sources…'
             }
             className="w-full text-sm bg-transparent text-gray-100 placeholder-gray-500 resize-none focus:outline-none px-2 py-1 max-h-40 leading-relaxed"
           />
@@ -73,7 +73,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             <button
               type="button"
               onClick={onStopStreaming}
-              className="p-2 rounded-lg bg-red-600 hover:bg-red-500 text-white transition-colors flex-shrink-0 shadow-md shadow-red-600/20"
+              className="notebook-send-button p-2 bg-red-600 hover:bg-red-500 text-white transition-colors flex-shrink-0"
               title="Stop Generation"
             >
               <Square className="w-4 h-4 fill-white" />
@@ -82,7 +82,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             <button
               type="submit"
               disabled={!input.trim() || disabled}
-              className="p-2 rounded-lg bg-brand-600 hover:bg-brand-500 disabled:opacity-30 disabled:hover:bg-brand-600 text-white transition-all flex-shrink-0 shadow-md shadow-brand-600/30"
+              className="notebook-send-button p-2 bg-brand-600 hover:bg-brand-500 disabled:opacity-35 disabled:hover:bg-brand-600 text-white transition-colors flex-shrink-0"
               title="Send Message"
             >
               <Send className="w-4 h-4" />
@@ -90,9 +90,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           )}
         </form>
 
-        <div className="flex items-center justify-between mt-2 px-1 text-[11px] text-gray-500">
-          <span>IntelliDocs synthesizes answers strictly grounded in verified retrieved citations.</span>
-          <span className="hidden sm:inline font-mono">Model: Gemini 1.5 Flash</span>
+        <div className="flex items-center justify-center mt-2 px-1 text-[11px] text-gray-500">
+          <span>Your answers are grounded in the sources in this notebook.</span>
         </div>
       </div>
     </div>

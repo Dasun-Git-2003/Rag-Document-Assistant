@@ -9,28 +9,29 @@ export default {
     extend: {
       colors: {
         navy: {
-          950: '#0B0F19', // Main background
-          900: '#111827', // Card / sidebar background
-          850: '#161F33',
-          800: '#1F2937', // Hover / border
-          700: '#374151',
-          600: '#4B5563',
+          950: '#f7f6f2',
+          900: '#ffffff',
+          850: '#f1f0eb',
+          800: '#e8e6df',
+          700: '#d8d5cc',
+          600: '#b8b4aa',
         },
         brand: {
-          50: '#F5F3FF',
-          100: '#EDE9FE',
-          200: '#DDD6FE',
-          300: '#C4B5FD',
-          400: '#A78BFA',
-          500: '#8B5CF6',
-          600: '#7C3AED',
-          700: '#6D28D9',
-          800: '#5B21B6',
-          900: '#4C1D95',
+          50: '#f2f1ff',
+          100: '#e5e3ff',
+          200: '#cecbff',
+          300: '#aaa6ee',
+          400: '#7772d4',
+          500: '#625dc2',
+          600: '#514da8',
+          700: '#45418c',
+          800: '#39366f',
+          900: '#2d2b56',
         }
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['Lora', 'Georgia', 'serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace']
       }
     },

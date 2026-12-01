@@ -24,6 +24,7 @@ export const App: React.FC = () => {
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [stats, setStats] = useState<SystemStats | null>(null);
   const [statsModalOpen, setStatsModalOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Collections & Documents
   const [collections, setCollections] = useState<CollectionItem[]>([]);
@@ -304,15 +305,24 @@ export const App: React.FC = () => {
   const activeColObj = collections.find((c) => c.id === activeCollectionId) || null;
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-navy-950 text-gray-100 overflow-hidden font-sans">
+    <div className="notebook-app flex flex-col h-screen w-screen bg-navy-950 text-gray-100 overflow-hidden font-sans">
       <Navbar
         health={health}
         activeCollection={activeColObj}
         onOpenStats={() => setStatsModalOpen(true)}
+        onToggleSidebar={() => setSidebarOpen((open) => !open)}
       />
 
       <div className="flex flex-1 overflow-hidden relative">
+        <button
+          type="button"
+          className={`notebook-sidebar-backdrop${sidebarOpen ? ' is-open' : ''}`}
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close navigation"
+          tabIndex={sidebarOpen ? 0 : -1}
+        />
         <Sidebar
+          className={sidebarOpen ? 'is-open' : ''}
           collections={collections}
           activeCollectionId={activeCollectionId}
           onSelectCollection={(id) => setActiveCollectionId(id)}
@@ -330,7 +340,7 @@ export const App: React.FC = () => {
           onDeleteConversation={handleDeleteConversation}
         />
 
-        <main className="flex-1 flex flex-col min-w-0 bg-navy-950">
+        <main className="notebook-main flex-1 flex flex-col min-w-0 bg-navy-950">
           <ChatContainer
             messages={messages}
             isStreaming={isStreaming}

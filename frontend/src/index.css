@@ -2,33 +2,383 @@
 @config "../tailwind.config.js";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
   padding: 0;
-  background-color: #0B0F19;
-  color: #F3F4F6;
+  background-color: #f7f6f2;
+  color: #292a31;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   overflow: hidden;
 }
 
-/* Custom modern scrollbar */
+button,
+select,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid #625dc2;
+  outline-offset: 2px;
+}
+
+::selection {
+  color: #292a31;
+  background: #dcd9ff;
+}
+
+.text-white {
+  color: #252630;
+}
+
+.bg-brand-600.text-white,
+.bg-brand-500.text-white,
+.bg-red-600.text-white,
+.bg-red-500.text-white {
+  color: #fff;
+}
+
+.text-gray-100 {
+  color: #30313a;
+}
+
+.text-gray-200 {
+  color: #3c3d46;
+}
+
+.text-gray-300 {
+  color: #50515a;
+}
+
+.text-gray-400 {
+  color: #686a72;
+}
+
+.text-gray-500 {
+  color: #777981;
+}
+
+.text-brand-300 {
+  color: #4b478f;
+}
+
+.text-brand-400 {
+  color: #514da8;
+}
+
+.text-purple-300 {
+  color: #684992;
+}
+
+.text-emerald-300 {
+  color: #176344;
+}
+
+.text-blue-300 {
+  color: #245c91;
+}
+
+.text-red-300 {
+  color: #a33b3b;
+}
+
+.text-amber-300,
+.text-amber-400 {
+  color: #835314;
+}
+
+.bg-red-500\/20.text-red-300 {
+  color: #8d3333;
+}
+
+.notebook-app {
+  background: #f7f6f2;
+}
+
+.notebook-header {
+  height: 64px;
+  flex: 0 0 64px;
+  padding-inline: 24px;
+  background: #fff;
+  border-color: #e9e7e1;
+}
+
+.notebook-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: #514da8;
+  background: #f0efff;
+  box-shadow: none;
+}
+
+.notebook-sidebar {
+  width: 304px;
+  height: auto;
+  background: #f7f6f2;
+  border-color: #e9e7e1;
+}
+
+.notebook-sidebar-header,
+.notebook-sidebar-tabs {
+  background: transparent;
+  border-color: #e9e7e1;
+}
+
+.notebook-sidebar-scroll {
+  padding: 16px;
+}
+
+.notebook-main {
+  background: #fff;
+}
+
+.notebook-chat-container {
+  height: auto;
+  background: #fff;
+}
+
+.notebook-toolbar {
+  min-height: 52px;
+  height: auto;
+  padding: 8px 24px;
+  background: #fff;
+  border-color: #efeee9;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.notebook-toolbar-controls {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notebook-messages {
+  padding: 36px 32px;
+}
+
+.notebook-welcome {
+  width: min(100%, 720px);
+  padding-block: clamp(32px, 8vh, 88px);
+  text-align: left;
+}
+
+.notebook-welcome-mark {
+  width: 48px;
+  height: 48px;
+  margin: 0 0 24px;
+  border-radius: 16px;
+  color: #514da8;
+  background: #f0efff;
+  box-shadow: none;
+}
+
+.notebook-welcome-title {
+  max-width: 620px;
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+.notebook-welcome-copy {
+  max-width: 530px;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.notebook-prompt-grid {
+  width: 100%;
+  margin-top: 16px;
+  gap: 12px;
+}
+
+.notebook-prompt-card {
+  min-height: 104px;
+  padding: 18px;
+  border-radius: 16px;
+  background: #fbfaf8;
+  border-color: #eeece6;
+}
+
+.notebook-prompt-card:hover {
+  background: #f7f6f2;
+  border-color: #c9c5e8;
+}
+
+.notebook-message {
+  max-width: min(780px, 88%);
+  border-radius: 18px;
+  padding: 20px 22px;
+}
+
+.notebook-assistant-message {
+  background: #fff;
+  border-color: #eeece6;
+  box-shadow: 0 2px 8px rgb(34 33 28 / 3%);
+}
+
+.notebook-user-message {
+  background: #f0efff;
+  color: #302d52;
+  box-shadow: none;
+}
+
+.notebook-chat-footer {
+  padding: 18px 24px 16px;
+  background: #fff;
+  border-color: #efeee9;
+}
+
+.notebook-chat-input {
+  padding: 12px 12px 12px 16px;
+  border-radius: 22px;
+  background: #fff;
+  border-color: #dedcd5;
+  box-shadow: 0 3px 14px rgb(32 31 27 / 5%);
+}
+
+.notebook-chat-input:focus-within {
+  border-color: #7772d4;
+  box-shadow: 0 0 0 3px rgb(98 93 194 / 10%);
+}
+
+.notebook-send-button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.notebook-source-card {
+  background: #fff;
+  border-color: #eeece6;
+}
+
+.notebook-sidebar-backdrop,
+.notebook-mobile-menu {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .notebook-header {
+    padding-inline: 14px;
+  }
+
+  .notebook-mobile-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-right: 6px;
+    border: 0;
+    border-radius: 12px;
+    color: #4b4c55;
+    background: transparent;
+  }
+
+  .notebook-mobile-menu:hover {
+    background: #f1f0eb;
+  }
+
+  .notebook-sidebar {
+    display: none;
+  }
+
+  .notebook-sidebar.is-open {
+    position: absolute;
+    z-index: 21;
+    inset: 0 auto 0 0;
+    display: flex;
+    width: min(304px, calc(100vw - 56px));
+    box-shadow: 12px 0 36px rgb(32 31 27 / 12%);
+  }
+
+  .notebook-sidebar-backdrop.is-open {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: rgb(30 30 35 / 18%);
+  }
+
+  .notebook-toolbar {
+    padding: 10px 14px;
+  }
+
+  .notebook-toolbar-controls {
+    gap: 6px;
+  }
+
+  .notebook-messages {
+    padding: 20px 16px;
+  }
+
+  .notebook-welcome {
+    padding-block: 36px;
+  }
+
+  .notebook-prompt-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .notebook-prompt-card {
+    min-height: 0;
+  }
+
+  .notebook-message {
+    max-width: 94%;
+    padding: 16px;
+  }
+
+  .notebook-chat-footer {
+    padding: 12px 12px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #111827;
+  background: #f1f0eb;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #374151;
+  background: #c7c4bc;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4B5563;
+  background: #aaa69d;
 }
