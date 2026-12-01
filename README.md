@@ -13,7 +13,7 @@ IntelliDocs is a Retrieval-Augmented Generation (RAG) document assistant designe
   - **Sparse Retrieval**: BM25 keyword matching (`rank_bm25`).
   - **Reciprocal Rank Fusion (RRF)**: Combines dense and sparse ranking ($k=60$).
 - **Low-memory hosting**: Embeddings run through Google's API instead of loading PyTorch models in the web service. Local cross-encoder re-ranking is disabled by default and requires the optional `sentence-transformers` package to be installed.
-- **Strict Anti-Hallucination Grounding**: Responses are conditioned strictly on retrieved chunks using Google Gemini (`gemini-1.5-flash`), with in-text bracketed citations (`[1]`, `[2]`).
+- **Strict Anti-Hallucination Grounding**: Responses are conditioned strictly on retrieved chunks using Google Gemini (`gemini-3.5-flash-lite`), with in-text bracketed citations (`[1]`, `[2]`).
 - **Verifiable Citation System**:
   - Automatically verifies in-text citations against retrieved chunk IDs.
   - Strips hallucinated or out-of-context citations.
@@ -131,7 +131,7 @@ IntelliDocs includes an automated evaluation benchmark (`backend/scripts/evaluat
    Copy `.env.example` to `.env` and insert your Gemini API Key:
    ```ini
    GEMINI_API_KEY=your_gemini_api_key_here
-   GEMINI_MODEL=gemini-1.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    EMBEDDING_MODEL_NAME=gemini-embedding-2-preview
    EMBEDDING_DIMENSION=768
    ENABLE_RERANKING=false

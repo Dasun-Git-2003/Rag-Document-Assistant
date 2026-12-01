@@ -12,7 +12,7 @@ services:
       - APP_NAME=IntelliDocs
       - DEBUG=false
       - GEMINI_API_KEY=${GEMINI_API_KEY}
-      - GEMINI_MODEL=gemini-1.5-flash
+      - GEMINI_MODEL=gemini-3.5-flash-lite
       - EMBEDDING_MODEL_NAME=gemini-embedding-2-preview
       - EMBEDDING_DIMENSION=768
       - ENABLE_RERANKING=false

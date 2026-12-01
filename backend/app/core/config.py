@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     # Gemini LLM Settings
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-3.8-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     LLM_TEMPERATURE: float = 0.0
 
     # Embeddings & Vector Store
