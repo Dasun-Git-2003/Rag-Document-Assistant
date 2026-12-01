@@ -50,14 +50,14 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
           if (paragraph.startsWith('### ')) {
             return (
               <h4 key={pIdx} className="font-bold text-white text-base mt-2 mb-1">
-                {paragraph.replace('### ', '')}
+                {renderInlineMarkdown(paragraph.replace('### ', ''), citations)}
               </h4>
             );
           }
           if (paragraph.startsWith('## ')) {
             return (
               <h3 key={pIdx} className="font-bold text-white text-lg mt-3 mb-1 border-b border-navy-800 pb-1">
-                {paragraph.replace('## ', '')}
+                {renderInlineMarkdown(paragraph.replace('## ', ''), citations)}
               </h3>
             );
           }
@@ -69,20 +69,20 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
               <ul key={pIdx} className="list-disc list-inside space-y-1 my-1.5 pl-1">
                 {items.map((item, iIdx) => {
                   const cleanedItem = item.replace(/^[-|\*]\s+/, '');
-                  return <li key={iIdx}>{renderInlineCitations(cleanedItem, citations)}</li>;
+                  return <li key={iIdx}>{renderInlineMarkdown(cleanedItem, citations)}</li>;
                 })}
               </ul>
             );
           }
 
-          return <p key={pIdx}>{renderInlineCitations(paragraph, citations)}</p>;
+          return <p key={pIdx}>{renderInlineMarkdown(paragraph, citations)}</p>;
         })}
       </div>
     );
   };
 
-  const renderInlineCitations = (text: string, citations?: CitationItem[]) => {
-    const parts = text.split(/(\[\d+\])/g);
+  const renderInlineMarkdown = (text: string, citations?: CitationItem[]): React.ReactNode[] => {
+    const parts = text.split(/(\[\d+\]|\*\*[^*\n]+?\*\*|__[^_\n]+?__|`[^`\n]+`|\*(?!\s)[^*\n]+?\*|_(?!\s)[^_\n]+?_)/g);
     return parts.map((part, idx) => {
       const match = part.match(/^\[(\d+)\]$/);
       if (match) {
@@ -99,6 +99,27 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
           </button>
         );
       }
+
+      if ((part.startsWith('**') && part.endsWith('**')) || (part.startsWith('__') && part.endsWith('__'))) {
+        return (
+          <strong key={idx} className="font-semibold">
+            {renderInlineMarkdown(part.slice(2, -2), citations)}
+          </strong>
+        );
+      }
+
+      if ((part.startsWith('*') && part.endsWith('*')) || (part.startsWith('_') && part.endsWith('_'))) {
+        return <em key={idx}>{renderInlineMarkdown(part.slice(1, -1), citations)}</em>;
+      }
+
+      if (part.startsWith('`') && part.endsWith('`')) {
+        return (
+          <code key={idx} className="rounded bg-navy-850 px-1 py-0.5 font-mono text-[0.9em]">
+            {part.slice(1, -1)}
+          </code>
+        );
+      }
+
       return part;
     });
   };
