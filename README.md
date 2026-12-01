@@ -1,7 +1,7 @@
 # IntelliDocs: AI-Powered RAG Document Assistant
 ![CI](https://github.com/your-username/your-repo/actions/workflows/ci-cd.yml/badge.svg)
 
-IntelliDocs is an enterprise-grade Retrieval-Augmented Generation (RAG) document assistant designed to eliminate hallucinations and deliver verifiable, grounded answers from uploaded PDF and Word documents. It pairs a **FastAPI** backend with **Google Gemini**, **ChromaDB**, **Sentence Transformers**, **BM25 Hybrid Search**, **Cross-Encoder Re-ranking**, and a **LangGraph StateGraph Agent Workflow**, paired with a dark-navy and purple **React + TypeScript + Tailwind CSS** dashboard.
+IntelliDocs is a Retrieval-Augmented Generation (RAG) document assistant designed to deliver grounded answers from uploaded PDF and Word documents. It pairs a **FastAPI** backend with **Google Gemini hosted embeddings and generation**, **ChromaDB**, **BM25 Hybrid Search**, and a **LangGraph StateGraph Agent Workflow**, alongside a **React + TypeScript + Tailwind CSS** dashboard.
 
 ---
 
@@ -9,10 +9,10 @@ IntelliDocs is an enterprise-grade Retrieval-Augmented Generation (RAG) document
 
 - **Multi-Format Ingestion**: Page-by-page text extraction for PDFs (`pypdf`) and section/heading-aware paragraph extraction for Word documents (`python-docx`).
 - **Semantic & Hybrid Search**:
-  - **Dense Retrieval**: `sentence-transformers/all-MiniLM-L6-v2` generating 384-dimensional normalized embeddings stored in **ChromaDB**.
+  - **Dense Retrieval**: Google's hosted `gemini-embedding-2-preview` generating 768-dimensional embeddings stored in **ChromaDB**.
   - **Sparse Retrieval**: BM25 keyword matching (`rank_bm25`).
   - **Reciprocal Rank Fusion (RRF)**: Combines dense and sparse ranking ($k=60$).
-- **Cross-Encoder Re-ranking**: Evaluates query-passage pairs using `cross-encoder/ms-marco-MiniLM-L-6-v2` to score relevance.
+- **Low-memory hosting**: Embeddings run through Google's API instead of loading PyTorch models in the web service. Local cross-encoder re-ranking is disabled by default and requires the optional `sentence-transformers` package to be installed.
 - **Strict Anti-Hallucination Grounding**: Responses are conditioned strictly on retrieved chunks using Google Gemini (`gemini-1.5-flash`), with in-text bracketed citations (`[1]`, `[2]`).
 - **Verifiable Citation System**:
   - Automatically verifies in-text citations against retrieved chunk IDs.
@@ -42,7 +42,7 @@ Document Loader (PyPDF page extraction / docx headings)
     ↓
 Recursive Character Text Splitter (Configurable chunk_size & overlap)
     ↓
-Embedding Service (all-MiniLM-L6-v2, 384-dim)
+Google Gemini Embedding API (768-dim)
     ↓
 ChromaDB Vector Database (Persistent storage, collection partitioned)
 ```
@@ -58,7 +58,7 @@ Hybrid Retrieval (ChromaDB Dense + BM25 Sparse Search)
     ↓
 Reciprocal Rank Fusion (RRF Score = w_dense / (60 + rank_dense) + w_bm25 / (60 + rank_bm25))
     ↓
-Cross-Encoder Re-ranking (ms-marco-MiniLM-L-6-v2)
+Optional Cross-Encoder Re-ranking (disabled by default)
     ↓
 Relevance Thresholding & Context Builder
     ↓
@@ -90,10 +90,11 @@ IntelliDocs includes an automated evaluation benchmark (`backend/scripts/evaluat
 
 ## 📐 Embedding Model Dimensionality
 
-- **Model**: `sentence-transformers/all-MiniLM-L6-v2`
-- **Output Dimension**: **384** float32 values
-- **Distance Metric**: Cosine similarity (L2-normalized vectors in ChromaDB)
-- **Max Sequence Length**: 256 tokens
+- **Model**: `gemini-embedding-2-preview`
+- **Output Dimension**: **768**
+- **Distance Metric**: Cosine similarity in ChromaDB
+- **Hosting**: Embeddings are generated through Google's API to reduce backend memory use.
+- **Migration**: Changing embedding models or dimensions makes existing vectors incompatible. Re-upload documents or clear the old ChromaDB collections before using this version.
 
 ---
 
@@ -129,7 +130,9 @@ IntelliDocs includes an automated evaluation benchmark (`backend/scripts/evaluat
    ```ini
    GEMINI_API_KEY=your_gemini_api_key_here
    GEMINI_MODEL=gemini-1.5-flash
-   EMBEDDING_MODEL_NAME=sentence-transformers/all-MiniLM-L6-v2
+   EMBEDDING_MODEL_NAME=gemini-embedding-2-preview
+   EMBEDDING_DIMENSION=768
+   ENABLE_RERANKING=false
    ```
 
 4. **Run Backend Server**:

@@ -1,14 +1,12 @@
 from typing import Any, Dict, List, Optional
 
-from sentence_transformers import CrossEncoder
-
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
 
 
 class RerankingService:
     _instance: Optional["RerankingService"] = None
-    _model: Optional[CrossEncoder] = None
+    _model: Optional[Any] = None
     _init_failed: bool = False
 
     def __new__(cls):
@@ -23,6 +21,8 @@ class RerankingService:
             model_name = settings.RERANKER_MODEL_NAME
             try:
                 logger.info(f"Loading Cross-Encoder reranker: {model_name}...")
+                from sentence_transformers import CrossEncoder
+
                 self._model = CrossEncoder(model_name)
                 logger.info(f"Cross-Encoder reranker '{model_name}' loaded successfully.")
             except Exception as e:

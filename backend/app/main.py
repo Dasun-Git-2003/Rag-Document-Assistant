@@ -6,7 +6,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.app.api.routes import chat, collections, documents, health
 from backend.app.core.config import settings
 from backend.app.core.logging import logger, setup_logging
-from backend.app.services.embedding_service import get_embedding_service
 from backend.app.services.vector_store import get_vector_store
 
 
@@ -16,10 +15,9 @@ async def lifespan(app: FastAPI):
     setup_logging()
     logger.info("Initializing IntelliDocs Application...")
     try:
-        # Pre-warm embedding service & ChromaDB client
-        get_embedding_service()
+        # Initialize local vector storage without loading ML models into memory.
         get_vector_store()
-        logger.info("Vector database & embedding service pre-warmed successfully.")
+        logger.info("Vector database initialized successfully.")
     except Exception as e:
         logger.warning(f"Startup warning during pre-warming: {e}")
     yield

@@ -121,19 +121,20 @@ class RetrievalService:
         top_k: int = 5,
         document_ids: Optional[List[str]] = None,
         enable_hybrid: bool = True,
-        enable_reranking: bool = True,
+        enable_reranking: bool = False,
         threshold: Optional[float] = None,
     ) -> List[Dict[str, Any]]:
         """Main retrieval entry point with hybrid search, re-ranking, and thresholding."""
         logger.info(
             f"Retrieving for query: '{query}' in collection '{collection_id}' "
-            f"(hybrid={enable_hybrid}, rerank={enable_reranking}, top_k={top_k})"
+            f"(hybrid={enable_hybrid}, rerank={enable_reranking and settings.ENABLE_RERANKING}, top_k={top_k})"
         )
 
         min_sim = threshold if threshold is not None else settings.SIMILARITY_THRESHOLD
+        use_reranking = enable_reranking and settings.ENABLE_RERANKING
 
         # Candidate retrieval
-        fetch_k = top_k * 2 if enable_reranking else top_k
+        fetch_k = top_k * 2 if use_reranking else top_k
         if enable_hybrid and settings.ENABLE_HYBRID_SEARCH:
             candidates = self.hybrid_search(
                 query=query, collection_id=collection_id, top_k=fetch_k, document_ids=document_ids
@@ -147,7 +148,7 @@ class RetrievalService:
             return []
 
         # Optional Re-ranking
-        if enable_reranking and settings.ENABLE_RERANKING:
+        if use_reranking:
             results = self.reranking_service.rerank(query, candidates, top_k=top_k)
         else:
             results = candidates[:top_k]

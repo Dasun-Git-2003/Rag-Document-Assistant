@@ -5,7 +5,6 @@ import {
   Sliders,
   Sparkles,
   BookOpen,
-  Cpu,
   Layers,
   ArrowRight,
   GitBranch
@@ -126,20 +125,6 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
           >
             <Layers className="w-3 h-3" />
             <span>Hybrid search</span>
-          </button>
-
-          {/* Cross-Encoder Reranker Toggle */}
-          <button
-            onClick={() => onUpdateConfig({ enable_reranking: !config.enable_reranking })}
-            className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors flex items-center gap-1.5 ${
-              config.enable_reranking
-                ? 'bg-purple-50 text-purple-700 border-purple-200'
-                : 'bg-navy-950 text-gray-400 border-navy-800 hover:text-gray-200'
-            }`}
-            title="Re-rank top retrieved candidates using MS MARCO Cross-Encoder"
-          >
-            <Cpu className="w-3 h-3" />
-            <span>Re-rank sources</span>
           </button>
 
           {/* LangGraph Agent Workflow Toggle */}

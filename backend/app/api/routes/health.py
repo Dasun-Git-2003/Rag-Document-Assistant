@@ -69,6 +69,8 @@ def get_system_stats():
         total_conversations=len(convs),
         embedding_model=settings.EMBEDDING_MODEL_NAME,
         embedding_dimension=settings.EMBEDDING_DIMENSION,
-        reranker_model=settings.RERANKER_MODEL_NAME,
+        reranker_model=(
+            settings.RERANKER_MODEL_NAME if settings.ENABLE_RERANKING else "Disabled (low-memory mode)"
+        ),
         upload_storage_mb=storage_mb,
     )

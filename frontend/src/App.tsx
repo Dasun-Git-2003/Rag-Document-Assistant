@@ -49,7 +49,7 @@ export const App: React.FC = () => {
   const [config, setConfig] = useState<RetrievalConfig>({
     top_k: 5,
     enable_hybrid: true,
-    enable_reranking: true,
+    enable_reranking: false,
     use_agent_workflow: false,
   });
 

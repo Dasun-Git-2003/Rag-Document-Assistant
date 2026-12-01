@@ -60,7 +60,7 @@ def document_retriever_node(state: RAGAgentState) -> Dict[str, Any]:
         collection_id=collection_id,
         top_k=settings.DEFAULT_TOP_K,
         enable_hybrid=True,
-        enable_reranking=True,
+        enable_reranking=False,
     )
     return {"retrieved_chunks": chunks}
 

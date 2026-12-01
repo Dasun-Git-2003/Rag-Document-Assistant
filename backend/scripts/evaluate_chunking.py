@@ -83,7 +83,7 @@ def run_chunking_experiment():
         retrieval_latencies = []
         similarities = []
 
-        emb_matrix = np.array(embeddings)  # Normalized (N, 384)
+        emb_matrix = np.array(embeddings)
 
         for q in TEST_QUERIES:
             t0 = time.time()

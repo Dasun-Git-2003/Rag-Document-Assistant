@@ -32,7 +32,7 @@ class ChatRequest(BaseModel):
     document_ids: Optional[List[str]] = None  # Optional filter for specific docs
     top_k: Optional[int] = Field(default=5, ge=1, le=20)
     enable_hybrid: Optional[bool] = True
-    enable_reranking: Optional[bool] = True
+    enable_reranking: Optional[bool] = False
     use_agent_workflow: Optional[bool] = False
 
 

@@ -20,7 +20,7 @@ class RAGEvaluator:
         collection_id: str = "default",
         top_k: int = 5,
         enable_hybrid: bool = True,
-        enable_reranking: bool = True,
+        enable_reranking: bool = False,
     ) -> Dict[str, Any]:
         """Run evaluation over a test set with query, expected_chunk_ids, expected_text."""
         total_hit_rate = 0.0

@@ -19,7 +19,8 @@ def test_api_health():
     data = response.json()
     assert data["status"] == "healthy"
     assert "embedding_dimension" in data
-    assert data["embedding_dimension"] == 384
+    assert data["embedding_dimension"] == 768
+    assert data["embedding_model"] == "gemini-embedding-2-preview"
 
 
 def test_collections_crud():

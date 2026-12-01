@@ -125,7 +125,7 @@ class RAGService:
             top_k=top_k,
             document_ids=request.document_ids,
             enable_hybrid=request.enable_hybrid if request.enable_hybrid is not None else True,
-            enable_reranking=request.enable_reranking if request.enable_reranking is not None else True,
+            enable_reranking=request.enable_reranking if request.enable_reranking is not None else False,
         )
 
         # 4. Handle empty retrieval or empty collection
@@ -248,7 +248,7 @@ class RAGService:
             top_k=top_k,
             document_ids=request.document_ids,
             enable_hybrid=request.enable_hybrid if request.enable_hybrid is not None else True,
-            enable_reranking=request.enable_reranking if request.enable_reranking is not None else True,
+            enable_reranking=request.enable_reranking if request.enable_reranking is not None else False,
         )
 
         source_schemas = [

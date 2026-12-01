@@ -13,7 +13,9 @@ services:
       - DEBUG=false
       - GEMINI_API_KEY=${GEMINI_API_KEY}
       - GEMINI_MODEL=gemini-1.5-flash
-      - EMBEDDING_MODEL_NAME=sentence-transformers/all-MiniLM-L6-v2
+      - EMBEDDING_MODEL_NAME=gemini-embedding-2-preview
+      - EMBEDDING_DIMENSION=768
+      - ENABLE_RERANKING=false
       - CHROMA_PERSIST_DIRECTORY=/app/data/chroma_db
       - UPLOAD_DIRECTORY=/app/data/uploads
     volumes:

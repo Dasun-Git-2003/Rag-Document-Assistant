@@ -19,8 +19,8 @@ class Settings(BaseSettings):
     LLM_TEMPERATURE: float = 0.0
 
     # Embeddings & Vector Store
-    EMBEDDING_MODEL_NAME: str = "sentence-transformers/all-MiniLM-L6-v2"
-    EMBEDDING_DIMENSION: int = 384
+    EMBEDDING_MODEL_NAME: str = "gemini-embedding-2-preview"
+    EMBEDDING_DIMENSION: int = 768
     CHROMA_PERSIST_DIRECTORY: str = str(BACKEND_DIR / "data" / "chroma_db")
     UPLOAD_DIRECTORY: str = str(BACKEND_DIR / "data" / "uploads")
     METADATA_DIRECTORY: str = str(BACKEND_DIR / "data" / "metadata")
@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     DEFAULT_TOP_K: int = 5
     SIMILARITY_THRESHOLD: float = 0.30
     ENABLE_HYBRID_SEARCH: bool = True
-    ENABLE_RERANKING: bool = True
+    ENABLE_RERANKING: bool = False
     RERANKER_MODEL_NAME: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     ENABLE_LANGGRAPH: bool = True
 
