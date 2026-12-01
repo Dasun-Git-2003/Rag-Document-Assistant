@@ -172,6 +172,13 @@ docker compose up --build
 - Frontend UI: `http://localhost:3000`
 - Backend API: `http://localhost:8000`
 
+The GitHub Actions pipeline can publish both images to Docker Hub when the
+repository has `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` Actions secrets
+configured. It publishes the backend as `dasundilshan/rag-document-assistant:backend-latest`
+and the frontend as `dasundilshan/rag-document-assistant:frontend-latest`, along
+with commit-specific tags. Without those secrets, image publishing is skipped
+while the CI tests and Docker builds still run.
+
 ---
 
 ## 🧪 Testing & Evaluation
